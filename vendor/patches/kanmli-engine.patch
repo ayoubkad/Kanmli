@@ -741,7 +741,7 @@ index 6f2bba5..69e2d95 100644
      /// replace a preset's reading of the same combination; invalid entries are skipped.
      pub fn build(presets: &[String], letters: &[String], words: &[String]) -> Self {
 diff --git a/crates/t3a-engine/src/store.rs b/crates/t3a-engine/src/store.rs
-index 49478ec..73811db 100644
+index 49478ec..020001b 100644
 --- a/crates/t3a-engine/src/store.rs
 +++ b/crates/t3a-engine/src/store.rs
 @@ -8,8 +8,11 @@
@@ -1107,7 +1107,7 @@ index 49478ec..73811db 100644
      }
  }
  
-@@ -598,6 +786,46 @@ mod tests {
+@@ -598,6 +786,49 @@ mod tests {
          let _ = std::fs::remove_dir_all(&dir);
      }
  
@@ -1135,7 +1135,10 @@ index 49478ec..73811db 100644
 +                .unwrap(); // U+0643 U+0644 U+0645 U+0629
 +            journal.extend_from_slice(&r.to_bytes());
 +        }
++        // Let the writer finish the wipe and close the journal (Windows will not replace an open file).
++        wait_for_writer();
 +        drop(store);
++        wait_for_writer();
 +        std::fs::write(dir.join(JOURNAL), &journal).unwrap();
 +        assert!(compact(&dir).unwrap());
 +        let store = UserStore::open(&dir, false).unwrap();

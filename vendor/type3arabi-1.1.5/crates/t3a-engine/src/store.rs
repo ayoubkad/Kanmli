@@ -810,7 +810,10 @@ mod tests {
                 .unwrap(); // U+0643 U+0644 U+0645 U+0629
             journal.extend_from_slice(&r.to_bytes());
         }
+        // Let the writer finish the wipe and close the journal (Windows will not replace an open file).
+        wait_for_writer();
         drop(store);
+        wait_for_writer();
         std::fs::write(dir.join(JOURNAL), &journal).unwrap();
         assert!(compact(&dir).unwrap());
         let store = UserStore::open(&dir, false).unwrap();
