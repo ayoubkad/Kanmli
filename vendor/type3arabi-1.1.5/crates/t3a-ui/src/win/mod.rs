@@ -47,7 +47,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 static CLASS_REGISTERED: AtomicBool = AtomicBool::new(false);
-const WINDOW_CLASS: PCWSTR = w!("Type3arabi_CandidateWindow");
+const WINDOW_CLASS: PCWSTR = w!("Kanmli_CandidateWindow");
 /// Private message of our window class: see `PopupWindow::post_marker`.
 const WM_T3A_PUMPED: u32 = WM_APP + 0x3A;
 
@@ -179,7 +179,7 @@ impl PopupWindow {
             let hwnd = CreateWindowExW(
                 WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
                 WINDOW_CLASS,
-                w!("Type3arabi Candidates"),
+                w!("Kanmli Candidates"),
                 WS_POPUP | WS_CLIPSIBLINGS,
                 0,
                 0,

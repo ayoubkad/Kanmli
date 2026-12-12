@@ -96,25 +96,41 @@ fn engine() -> &'static Engine {
                 }
             }
         }
-        t3a_paths::log_error("type3arabi.dat missing or invalid; using built-in seed tables");
+        t3a_paths::log_error("type3arabi.dat (the model) missing or invalid; using built-in seed tables");
         Engine::builtin()
     })
 }
 
 static USER_STORE: OnceLock<Option<Arc<UserStore>>> = OnceLock::new();
 
-/// Opened on first use (first keystroke), not at activation (R4).
+/// Opened on first use (first keystroke), not at activation (R4). Kanmli: a writing profile in the
+/// user folder (`base.kanmli`) becomes the base layer.
 fn user_store() -> Option<Arc<UserStore>> {
     USER_STORE
         .get_or_init(|| {
             let dir = t3a_paths::user_store_dir();
             let read_only = t3a_paths::is_app_container();
-            UserStore::open(&dir, read_only)
+            let store = UserStore::open(&dir, read_only)
                 .or_else(|_| UserStore::open(&dir, true))
-                .ok()
-                .map(Arc::new)
+                .ok()?;
+            crate::kanmli::load_base(&store, &dir);
+            Some(Arc::new(store))
         })
         .clone()
+}
+
+/// Kanmli: the default word list (`default-words.tsv` in the install folder) under the base, for the
+/// dialect being typed. Built once per dialect change; cheap otherwise.
+fn apply_default_words(store: &UserStore, pi: &t3a_engine::dialect::Posterior) {
+    static WORDS: OnceLock<std::sync::Mutex<crate::kanmli::DefaultWords>> = OnceLock::new();
+    let words = WORDS.get_or_init(|| {
+        let dll = dll::dll_path();
+        let candidates = crate::kanmli::words_candidates(dll.as_deref(), &t3a_paths::install_dir());
+        std::sync::Mutex::new(crate::kanmli::DefaultWords::load(&candidates))
+    });
+    if let Ok(mut w) = words.lock() {
+        w.apply(store, pi);
+    }
 }
 
 fn with_scorer<R>(f: impl FnOnce(&dyn UserScorer) -> R) -> R {
@@ -128,9 +144,10 @@ fn with_scorer<R>(f: impl FnOnce(&dyn UserScorer) -> R) -> R {
 fn load_config() -> (Config, Option<std::time::SystemTime>) {
     let path = t3a_paths::config_path();
     let mtime = std::fs::metadata(&path).and_then(|m| m.modified()).ok();
+    // Kanmli: Darija unless the file chooses another dialect (`kanmli::config_from`).
     match std::fs::read_to_string(&path) {
-        Ok(text) => (Config::parse(&text).0, mtime),
-        Err(_) => (Config::default(), mtime),
+        Ok(text) => (crate::kanmli::config_from(Some(&text)), mtime),
+        Err(_) => (crate::kanmli::config_from(None), mtime),
     }
 }
 
@@ -473,7 +490,7 @@ impl TextService {
     pub fn new() -> windows::core::Result<Self> {
         let (config, config_mtime) = load_config();
         let keys = keymap(&config);
-        let session = Session::new(engine(), config.to_engine_settings());
+        let session = crate::kanmli::session(engine(), &config);
         add_object();
         Ok(Self {
             state: RefCell::new(State {
@@ -641,7 +658,8 @@ impl ITfTextInputProcessorEx_Impl for TextService_Impl {
                 s.thread_mgr = Some(tm.clone());
                 s.client_id = tid;
                 s.secure_mode = (dwflags & TF_TMAE_SECUREMODE) != 0;
-                s.settings_allowed = !s.secure_mode && !t3a_paths::is_app_container();
+                s.settings_allowed =
+                    !s.secure_mode && !t3a_paths::is_app_container() && settings_app_present();
                 s.arabic_mode = true;
                 Toggle::parse(&s.config.mode_toggle) == Toggle::CtrlSpace
             };
@@ -666,7 +684,7 @@ impl ITfTextInputProcessorEx_Impl for TextService_Impl {
                     key_sink = km.AdviseKeyEventSink(tid, &sink, true).is_ok();
                     if use_ctrl_space {
                         let guid = GUID::from_u128(GUID_PRESERVED_TOGGLE);
-                        let desc = utf16("Type3arabi Arabic/Latin");
+                        let desc = utf16("Kanmli Arabic/Latin");
                         preserved = km.PreserveKey(tid, &guid, &toggle_key(), &desc).is_ok();
                     }
                 }
@@ -1043,7 +1061,7 @@ impl ITfDisplayAttributeProvider_Impl for TextService_Impl {
 impl ITfFunction_Impl for TextService_Impl {
     fn GetDisplayName(&self) -> windows::core::Result<windows::core::BSTR> {
         guard(Err(E_FAIL.into()), || {
-            Ok(windows::core::BSTR::from("Type3arabi Settings"))
+            Ok(windows::core::BSTR::from("Kanmli Settings"))
         })
     }
 }
@@ -1211,20 +1229,28 @@ impl TrayOwner for TextService_Impl {
     }
 }
 
+/// Kanmli: the Settings app next to this DLL, if one is installed (the preview has none: the tray menu
+/// and config.toml hold the settings).
+fn settings_app() -> Option<std::path::PathBuf> {
+    let dll = dll::dll_path()?;
+    dll.ancestors()
+        .skip(1)
+        .take(2)
+        .map(|d| d.join("Kanmli Settings.exe"))
+        .find(|p| p.is_file())
+}
+
+/// Kanmli: whether the Settings items are shown (tray menu, candidate list header).
+pub(crate) fn settings_app_present() -> bool {
+    static PRESENT: OnceLock<bool> = OnceLock::new();
+    *PRESENT.get_or_init(|| settings_app().is_some())
+}
+
 /// Start the Settings app installed next to this DLL (`<install>\x64\t3a_tip.dll` →
 /// `<install>\Type3arabi Settings.exe`), on `page` if given (`--page shortcuts`). Runs in the
 /// configuring process, never on the key path.
 fn open_settings_app(page: Option<&str>) -> bool {
-    let Some(dll) = dll::dll_path() else {
-        return false;
-    };
-    let Some(exe) = dll
-        .ancestors()
-        .skip(1)
-        .take(2)
-        .map(|d| d.join("Type3arabi Settings.exe"))
-        .find(|p| p.is_file())
-    else {
+    let Some(exe) = settings_app() else {
         return false;
     };
     // CreateProcessW, not ShellExecuteW: this runs on the host app's UI thread, and the shell path
@@ -1853,6 +1879,8 @@ impl TextService_Impl {
                 s.session.set_context(&refs);
                 if let Some(store) = user_store() {
                     store.sync(); // pick up other processes' learning once per word
+                    // Kanmli: the default words of the dialect being typed (in Automatic, the guess).
+                    apply_default_words(&store, &s.session.dialect());
                 }
             }
             with_scorer(|u| {
@@ -1887,6 +1915,7 @@ impl TextService_Impl {
             let top = list.items.first().map(|c| c.text.clone());
             let picked_base = list.items.get(idx).map(|c| c.text.clone());
             let list_key = list.key.clone();
+            let from_tashkeel_editor = s.tashkeel.is_some();
             let (text, key, base, trailing_space, learnable) = match s.tashkeel.take() {
                 Some(ed) => {
                     let base = picked_base;
@@ -1916,7 +1945,15 @@ impl TextService_Impl {
             {
                 if let Some(store) = user_store() {
                     if !store.is_read_only() {
-                        store.record(&key, &base, idx, idx > 0, top.as_deref());
+                        // Kanmli: a plain Space on the first word is a light vote; a pick is a choice.
+                        let _ = crate::kanmli::record_commit(
+                            &store,
+                            &key,
+                            &base,
+                            idx,
+                            from_tashkeel_editor,
+                            top.as_deref(),
+                        );
                     }
                 }
             }

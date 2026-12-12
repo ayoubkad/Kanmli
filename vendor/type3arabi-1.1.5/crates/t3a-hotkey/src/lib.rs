@@ -202,7 +202,7 @@ mod tests {
     #[test]
     fn only_unchosen_arabic_layouts_are_strays() {
         let tip =
-            "0401:{8A4B9277-1E2E-45E0-92A2-83FED833D8BF}{90D49398-54D3-4F08-9C15-0B38D0820A87}";
+            "0401:{D0B0765D-B266-4F5C-BB23-2001E49483F7}{CDCE6BAA-CBE0-48A1-8E87-D977552F1E39}";
         let only_tip = vec![tip.to_string()];
         assert!(stray_arabic_layout("0401:00000401", &only_tip));
         assert!(!stray_arabic_layout("0401:00000409", &only_tip)); // hidden base layout

@@ -1,4 +1,5 @@
-diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/align.rs b/crates/t3a-engine/src/align.rs
+diff --git a/crates/t3a-engine/src/align.rs b/crates/t3a-engine/src/align.rs
+index e69de29..a28f19e 100644
 --- a/crates/t3a-engine/src/align.rs
 +++ b/crates/t3a-engine/src/align.rs
 @@ -0,0 +1,248 @@
@@ -250,7 +251,8 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/align.rs b/crates/t3a-e
 +        assert!(pe >= 0.9 * 0.7 - 1e-4, "{pe}");
 +    }
 +}
-diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/journal.rs b/crates/t3a-engine/src/journal.rs
+diff --git a/crates/t3a-engine/src/journal.rs b/crates/t3a-engine/src/journal.rs
+index c0ac817..dce9d4d 100644
 --- a/crates/t3a-engine/src/journal.rs
 +++ b/crates/t3a-engine/src/journal.rs
 @@ -3,7 +3,8 @@
@@ -263,7 +265,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/journal.rs b/crates/t3a
  //!   ts         : u32 (Unix timestamp seconds)
  //!   latin_len  : u8  (≤ 32)
  //!   arabic_len : u8  (≤ 84)
-@@ -21,6 +22,17 @@
+@@ -21,6 +22,17 @@ pub const KIND_ADD_WORD: u8 = 3;
  pub const KIND_DELETE_WORD: u8 = 4;
  pub const KIND_DIALECT: u8 = 5;
  pub const KIND_WIPE: u8 = 6;
@@ -281,7 +283,8 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/journal.rs b/crates/t3a
  
  #[repr(C)]
  #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/learning_file.rs b/crates/t3a-engine/src/learning_file.rs
+diff --git a/crates/t3a-engine/src/learning_file.rs b/crates/t3a-engine/src/learning_file.rs
+index 39989b7..26c0bcd 100644
 --- a/crates/t3a-engine/src/learning_file.rs
 +++ b/crates/t3a-engine/src/learning_file.rs
 @@ -11,7 +11,9 @@
@@ -295,7 +298,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/learning_file.rs b/crat
  
  pub const MAGIC: &[u8; 8] = b"T3LEARN\0";
  pub const VERSION: u32 = 1;
-@@ -40,7 +42,7 @@
+@@ -40,7 +42,7 @@ pub fn effective_records(journal: &[u8]) -> Vec<JournalRecord> {
          };
          match rec.kind {
              KIND_WIPE => out.clear(),
@@ -304,7 +307,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/learning_file.rs b/crat
              _ => {}
          }
      }
-@@ -92,7 +94,7 @@
+@@ -92,7 +94,7 @@ pub fn decode(bytes: &[u8]) -> Result<LearningFile, String> {
          let mut buf = [0u8; RECORD_SIZE];
          buf.copy_from_slice(chunk);
          if let Some(rec) = JournalRecord::from_bytes(&buf) {
@@ -313,7 +316,8 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/learning_file.rs b/crat
                  && rec.latin_str().is_some()
                  && rec.arabic_str().is_some()
              {
-diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/lib.rs b/crates/t3a-engine/src/lib.rs
+diff --git a/crates/t3a-engine/src/lib.rs b/crates/t3a-engine/src/lib.rs
+index ba9a242..6c53f50 100644
 --- a/crates/t3a-engine/src/lib.rs
 +++ b/crates/t3a-engine/src/lib.rs
 @@ -14,6 +14,7 @@
@@ -324,10 +328,11 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/lib.rs b/crates/t3a-eng
  pub mod alphabet;
  pub mod arabic;
  pub mod charlm;
-diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/oov.rs b/crates/t3a-engine/src/oov.rs
+diff --git a/crates/t3a-engine/src/oov.rs b/crates/t3a-engine/src/oov.rs
+index f28ef90..d5cf731 100644
 --- a/crates/t3a-engine/src/oov.rs
 +++ b/crates/t3a-engine/src/oov.rs
-@@ -74,7 +74,7 @@
+@@ -74,7 +74,7 @@ fn pos_set(start: usize, end: usize, n: usize) -> u8 {
  }
  
  /// Rules for `chunk` at a position set, including generic gemination (docs/03 §4.3).
@@ -336,7 +341,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/oov.rs b/crates/t3a-eng
      seed: &SeedTables,
      params: &EngineParams,
      pi: &Posterior,
-@@ -85,7 +85,8 @@
+@@ -85,7 +85,8 @@ fn rules_for(
      let k = chunk.len();
      let half = k / 2;
      let doubled = k.is_multiple_of(2) && k >= 2 && chunk[..half] == chunk[half..];
@@ -346,7 +351,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/oov.rs b/crates/t3a-eng
          let single = &chunk[..half];
          if half == 1 || seed.has_chunk(single) {
              for r in seed.effective(single, pos, pi) {
-@@ -151,6 +152,7 @@
+@@ -151,6 +152,7 @@ pub fn search(
          sc.rules(chunk, params.p_gem).unwrap_or_else(|| {
              let mut r = rules_for(seed, params, pi, chunk, pos);
              crate::segment::filter_lone_apostrophe(chunk, &mut r);
@@ -354,10 +359,11 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/oov.rs b/crates/t3a-eng
              r
          })
      };
-diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/params.rs b/crates/t3a-engine/src/params.rs
+diff --git a/crates/t3a-engine/src/params.rs b/crates/t3a-engine/src/params.rs
+index 5bdaa3e..80b31f9 100644
 --- a/crates/t3a-engine/src/params.rs
 +++ b/crates/t3a-engine/src/params.rs
-@@ -43,6 +43,12 @@
+@@ -43,6 +43,12 @@ pub struct EngineParams {
      pub oov_lead_margin: f32,
      /// A seed reading never scores below `seed_floor · P_seed` (docs/03 §4.7). 0 = off.
      pub seed_floor: f32,
@@ -370,7 +376,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/params.rs b/crates/t3a-
  }
  
  impl Default for EngineParams {
-@@ -79,6 +85,8 @@
+@@ -79,6 +85,8 @@ impl Default for EngineParams {
              p_digraph_split: 0.5,
              oov_lead_margin: 9.0,
              seed_floor: 0.25,
@@ -379,12 +385,10 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/params.rs b/crates/t3a-
          }
      }
  }
-@@ -212,6 +220,16 @@
-                     "p_digraph_split" => {
-                         if let Ok(val) = v.parse() {
+@@ -214,6 +222,16 @@ impl EngineParams {
                              self.p_digraph_split = val;
-+                        }
-+                    }
+                         }
+                     }
 +                    "distinct_bonus" => {
 +                        if let Ok(val) = v.parse() {
 +                            self.distinct_bonus = val;
@@ -393,13 +397,16 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/params.rs b/crates/t3a-
 +                    "distinct_cap" => {
 +                        if let Ok(val) = v.parse() {
 +                            self.distinct_cap = val;
-                         }
-                     }
++                        }
++                    }
                      "seed_floor" => {
-diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/search.rs b/crates/t3a-engine/src/search.rs
+                         if let Ok(val) = v.parse() {
+                             self.seed_floor = val;
+diff --git a/crates/t3a-engine/src/search.rs b/crates/t3a-engine/src/search.rs
+index 5a113f2..712ea86 100644
 --- a/crates/t3a-engine/src/search.rs
 +++ b/crates/t3a-engine/src/search.rs
-@@ -94,6 +94,24 @@
+@@ -94,6 +94,24 @@ pub fn find_chunk<'a>(chunks: &'a [Chunk], latin_bytes: &[u8]) -> Option<&'a Chu
          .map(|idx| &chunks[idx])
  }
  
@@ -424,7 +431,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/search.rs b/crates/t3a-
  /// Compute dialect mixture log-probability: ln Σ_d π_d · exp(lp[d]) (docs/03 §7.2).
  pub fn dialect_mixture_lm(q: [u8; 6], pi: &Posterior, unseen_lp: f32) -> f32 {
      let mut sum = 0.0f32;
-@@ -162,6 +180,37 @@
+@@ -162,6 +180,37 @@ fn chunk_rules(
          .collect()
  }
  
@@ -462,7 +469,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/search.rs b/crates/t3a-
  /// Generic gemination (docs/03 §4.3): a doubled consonant (`ll`, `bb`, `77`) may be one Arabic
  /// letter (written once, optionally with shadda), with probability `p_gem`.
  fn gemination_rules(
-@@ -222,25 +271,33 @@
+@@ -222,25 +271,33 @@ impl RuleCtx<'_> {
                  return r;
              }
              // A lone apostrophe uses the seed's hamza readings (`SeedTables::load_binary_rules`).
@@ -505,7 +512,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/search.rs b/crates/t3a-
              r
          };
          let plain = get(chunk_syms);
-@@ -631,7 +688,8 @@
+@@ -631,7 +688,8 @@ pub fn search_trie(lattice: &mut TrieLattice, query: &SearchQuery<'_>) -> Search
          let surface = data.string(w_rec.surface).unwrap_or("").to_string();
          let base = crate::arabic::strip_marks(&surface);
  
@@ -515,7 +522,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/search.rs b/crates/t3a-
  
          // Bigram bonus
          let mut ctx_score = 0.0f32;
-@@ -688,7 +746,14 @@
+@@ -688,7 +746,14 @@ pub fn search_trie(lattice: &mut TrieLattice, query: &SearchQuery<'_>) -> Search
          } else {
              dequantize_lp(w_rec.q[0])
          };
@@ -531,7 +538,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/search.rs b/crates/t3a-
          scored_exact.push(Candidate {
              word: Some(word_idx),
              text,
-@@ -732,7 +797,8 @@
+@@ -732,7 +797,8 @@ pub fn search_trie(lattice: &mut TrieLattice, query: &SearchQuery<'_>) -> Search
  
                          // Don't duplicate exact words
                          if !scored_exact.iter().any(|c| c.base == base) {
@@ -541,10 +548,11 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/search.rs b/crates/t3a-
                              let score = state.g + params.lambda_lm * lm
                                  - params.gamma_completion * (extra_depth as f32);
  
-diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/seed.rs b/crates/t3a-engine/src/seed.rs
+diff --git a/crates/t3a-engine/src/seed.rs b/crates/t3a-engine/src/seed.rs
+index 9c8dcf2..d21852a 100644
 --- a/crates/t3a-engine/src/seed.rs
 +++ b/crates/t3a-engine/src/seed.rs
-@@ -60,6 +60,9 @@
+@@ -60,6 +60,9 @@ pub struct SeedTables {
      max_chunk: usize,
      /// The hand-written seed rules, kept when trained rules replace `rules` (docs/03 §4.7 floor).
      prior: Option<Box<SeedTables>>,
@@ -554,7 +562,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/seed.rs b/crates/t3a-en
  }
  
  fn data_lines(tsv: &str) -> impl Iterator<Item = (usize, Vec<&str>)> {
-@@ -107,6 +110,34 @@
+@@ -107,6 +110,34 @@ fn parse_flags(s: &str) -> Result<u8, String> {
      Ok(f)
  }
  
@@ -589,7 +597,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/seed.rs b/crates/t3a-en
  impl SeedTables {
      /// Parse the four seed files. Errors carry file:line.
      pub fn parse(
-@@ -116,45 +147,7 @@
+@@ -116,45 +147,7 @@ impl SeedTables {
          region_priors: &str,
      ) -> Result<Self, String> {
          let mut t = SeedTables::default();
@@ -636,7 +644,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/seed.rs b/crates/t3a-en
          for (line, c) in data_lines(phrases) {
              if c.len() < 4 {
                  return Err(format!("phrases.tsv:{line}: expected >= 4 columns"));
-@@ -266,6 +259,7 @@
+@@ -266,6 +259,7 @@ impl SeedTables {
              );
              self.rules = rows;
              self.index();
@@ -644,7 +652,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/seed.rs b/crates/t3a-en
          }
      }
  
-@@ -278,6 +272,60 @@
+@@ -278,6 +272,60 @@ impl SeedTables {
              include_str!("../../../data/seed/region_priors.tsv"),
          )
          .expect("built-in seed tables must parse")
@@ -705,10 +713,11 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/seed.rs b/crates/t3a-en
      }
  
      fn index(&mut self) {
-diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/shortcuts.rs b/crates/t3a-engine/src/shortcuts.rs
+diff --git a/crates/t3a-engine/src/shortcuts.rs b/crates/t3a-engine/src/shortcuts.rs
+index 6f2bba5..69e2d95 100644
 --- a/crates/t3a-engine/src/shortcuts.rs
 +++ b/crates/t3a-engine/src/shortcuts.rs
-@@ -324,9 +324,22 @@
+@@ -324,9 +324,22 @@ pub struct Shortcuts {
      letters: Vec<(Vec<char>, Vec<Vec<u8>>)>,
      /// `(word key, text)` in the order they are offered.
      words: Vec<(String, String)>,
@@ -731,7 +740,8 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/shortcuts.rs b/crates/t
      /// Compile presets and the user's own `latin=arabic` entries. The user's entries come first and
      /// replace a preset's reading of the same combination; invalid entries are skipped.
      pub fn build(presets: &[String], letters: &[String], words: &[String]) -> Self {
-diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-engine/src/store.rs
+diff --git a/crates/t3a-engine/src/store.rs b/crates/t3a-engine/src/store.rs
+index 49478ec..73811db 100644
 --- a/crates/t3a-engine/src/store.rs
 +++ b/crates/t3a-engine/src/store.rs
 @@ -8,8 +8,11 @@
@@ -748,7 +758,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
  use std::fs::{File, OpenOptions};
  use std::io::{Read, Seek, SeekFrom, Write};
  use std::path::{Path, PathBuf};
-@@ -45,6 +48,13 @@
+@@ -45,6 +48,13 @@ pub struct UserStore {
      own: Arc<Mutex<Vec<u64>>>,
      /// (length, mtime) of the snapshot last loaded: a change means another process compacted.
      snapshot_stamp: Mutex<Option<(u64, SystemTime)>>,
@@ -762,7 +772,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
  }
  
  fn current_timestamp() -> u32 {
-@@ -60,19 +70,37 @@
+@@ -60,19 +70,37 @@ fn snapshot_stamp(dir: &Path) -> Option<(u64, SystemTime)> {
  }
  
  /// Apply whole records from `bytes` (a torn trailing record is ignored, bad CRCs skipped).
@@ -807,7 +817,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
              if let (Some(l), Some(a)) = (rec.latin_str(), rec.arabic_str()) {
                  user.record(l, a, 0, false, None);
              }
-@@ -82,6 +110,16 @@
+@@ -82,6 +110,16 @@ fn apply(rec: &JournalRecord, user: &mut MemoryUser) {
                  user.record_negative(l, a);
              }
          }
@@ -824,7 +834,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
          KIND_WIPE => *user = MemoryUser::new(),
          _ => {}
      }
-@@ -89,7 +127,12 @@
+@@ -89,7 +127,12 @@ fn apply(rec: &JournalRecord, user: &mut MemoryUser) {
  
  /// The model from the snapshot plus the journal records it does not contain yet, and the journal
  /// offset reached (docs/03 §9.4; the replay rule is explained at `user::SnapshotMark`).
@@ -837,7 +847,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
      let journal = std::fs::read(dir.join(JOURNAL)).unwrap_or_default();
      let aligned = journal.len() / RECORD_SIZE * RECORD_SIZE;
      let (mut user, start) = match std::fs::read(dir.join(SNAPSHOT))
-@@ -110,7 +153,7 @@
+@@ -110,7 +153,7 @@ fn load_all(dir: &Path) -> (MemoryUser, u64) {
          }
          None => (MemoryUser::new(), 0),
      };
@@ -846,7 +856,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
      (user, aligned as u64)
  }
  
-@@ -172,12 +215,16 @@
+@@ -172,12 +215,16 @@ fn replace_file(dir: &Path, name: &str, bytes: &[u8]) -> std::io::Result<()> {
  /// where the old journal ended; readers then replay correctly whether or not the journal has been
  /// truncated yet.
  pub fn compact(dir: &Path) -> std::io::Result<bool> {
@@ -864,7 +874,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
      user.evict(MAX_KEYS);
      let mark = SnapshotMark {
          consumed: aligned as u64,
-@@ -196,11 +243,17 @@
+@@ -196,11 +243,17 @@ impl UserStore {
      /// Open user store at `dir`. If `read_only` is true (e.g. AppContainer or private mode),
      /// no writes or writer thread are initiated.
      pub fn open(dir: &Path, read_only: bool) -> std::io::Result<Self> {
@@ -883,7 +893,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
          let model = Arc::new(RwLock::new(user));
          let last_journal_offset = Arc::new(AtomicU64::new(last_offset));
          let own: Arc<Mutex<Vec<u64>>> = Arc::new(Mutex::new(Vec::new()));
-@@ -231,7 +284,7 @@
+@@ -231,7 +284,7 @@ impl UserStore {
                              }
                              if end > COMPACT_AT_BYTES {
                                  drop(f);
@@ -892,7 +902,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
                              }
                          }
                      }
-@@ -250,6 +303,9 @@
+@@ -250,6 +303,9 @@ impl UserStore {
              last_journal_offset,
              own,
              snapshot_stamp: Mutex::new(stamp),
@@ -902,7 +912,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
          })
      }
  
-@@ -271,7 +327,7 @@
+@@ -271,7 +327,7 @@ impl UserStore {
          let snapshot_changed = self.snapshot_stamp.lock().is_ok_and(|s| *s != stamp);
  
          if snapshot_changed || current_len < prev_offset {
@@ -911,7 +921,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
              if let Ok(mut m) = self.model.write() {
                  *m = user;
              }
-@@ -365,7 +421,7 @@
+@@ -365,7 +421,7 @@ impl UserStore {
              Err(e) => return Err(e),
          };
          let records = if self.dir.join(SNAPSHOT).exists() {
@@ -920,7 +930,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
                  .0
                  .to_records(current_timestamp(), EXPORT_MAX_REPEAT)
          } else {
-@@ -393,15 +449,14 @@
+@@ -393,15 +449,14 @@ impl UserStore {
          }
          let mut n = 0;
          for rec in &file.records {
@@ -941,7 +951,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
              }
              if let Some(ref tx) = self.tx {
                  let _ = tx.send(*rec);
-@@ -411,6 +466,95 @@
+@@ -411,6 +466,95 @@ impl UserStore {
          Ok(n)
      }
  
@@ -1037,7 +1047,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
      /// Wipe all user learning.
      pub fn wipe(&self) {
          if let Ok(mut user) = self.model.write() {
-@@ -425,13 +569,57 @@
+@@ -425,13 +569,57 @@ impl UserStore {
      }
  }
  
@@ -1097,13 +1107,10 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
      }
  }
  
-@@ -595,6 +783,46 @@
-                 assert_eq!(u.usr(k, "كلمة"), expected.usr(k, "كلمة"), "{k}");
-             }
-         }
-+        let _ = std::fs::remove_dir_all(&dir);
-+    }
-+
+@@ -598,6 +786,46 @@ mod tests {
+         let _ = std::fs::remove_dir_all(&dir);
+     }
+ 
 +    /// Kanmli: the base stays under the personal model through a wipe and a compaction of a year
 +    /// of old records, and is never written to the journal or the snapshot.
 +    #[test]
@@ -1141,13 +1148,17 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/store.rs b/crates/t3a-e
 +        let (personal, _) = MemoryUser::decode_snapshot(&snap).unwrap();
 +        assert!(!personal.has_choice("9dim"));
 +        drop(store);
-         let _ = std::fs::remove_dir_all(&dir);
-     }
- 
-diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/user.rs b/crates/t3a-engine/src/user.rs
++        let _ = std::fs::remove_dir_all(&dir);
++    }
++
+     /// Two apps learning at the same time: each sees the other's commits exactly once, whatever the
+     /// interleaving of their appends (a store used to assume its own record sat at its read offset).
+     #[test]
+diff --git a/crates/t3a-engine/src/user.rs b/crates/t3a-engine/src/user.rs
+index a028084..23e2c8d 100644
 --- a/crates/t3a-engine/src/user.rs
 +++ b/crates/t3a-engine/src/user.rs
-@@ -41,8 +41,14 @@
+@@ -41,8 +41,14 @@ pub struct MemoryUser {
      neg: HashMap<(String, String), u32>,
      words: HashMap<String, u32>,
      clock: u64,
@@ -1162,7 +1173,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/user.rs b/crates/t3a-en
  impl MemoryUser {
      pub fn new() -> Self {
          Self::default()
-@@ -94,15 +100,189 @@
+@@ -94,13 +100,187 @@ impl MemoryUser {
  impl MemoryUser {
      /// Replay of a journal NEGATIVE record: `word` was rank 1 for `key` and the user navigated
      /// past it. Only the negative evidence is recorded — never a choice (docs/03 §9.3).
@@ -1249,8 +1260,8 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/user.rs b/crates/t3a-en
 +        v.sort();
 +        v
 +    }
- }
- 
++}
++
 +/// Kanmli: read access for writing profiles and the base layer.
 +impl MemoryUser {
 +    /// True if nothing was learned.
@@ -1347,12 +1358,10 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/user.rs b/crates/t3a-en
 +        }
 +        None
 +    }
-+}
-+
+ }
+ 
  impl UserScorer for MemoryUser {
-     fn usr(&self, key: &str, word: &str) -> f32 {
-         // `word` is a base form; choices may carry marks (شكراً and شكرا both count for شكرا).
-@@ -112,6 +292,11 @@
+@@ -112,6 +292,11 @@ impl UserScorer for MemoryUser {
                  .map(|c| c.count)
                  .sum::<u32>()
          }) as f32;
@@ -1364,7 +1373,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/user.rs b/crates/t3a-en
          let cw = *self.words.get(word).unwrap_or(&0) as f32;
          let n = *self
              .neg
-@@ -146,6 +331,8 @@
+@@ -146,6 +331,8 @@ impl UserScorer for MemoryUser {
  // the unmerged tail). Either way nothing is applied twice or lost, even if compaction is interrupted.
  
  pub const SNAPSHOT_MAGIC: u32 = 0x5433_5501;
@@ -1373,7 +1382,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/user.rs b/crates/t3a-en
  
  /// FNV-1a 64 (snapshot checksum and journal prefix identity).
  pub fn fnv64(bytes: &[u8]) -> u64 {
-@@ -228,12 +415,15 @@
+@@ -228,12 +415,15 @@ impl MemoryUser {
              .retain(|_, l| l.iter().map(|c| c.last).max().unwrap_or(0) >= cutoff);
          let keys: std::collections::HashSet<String> = self.choices.keys().cloned().collect();
          self.neg.retain(|(k, _), _| keys.contains(k));
@@ -1390,7 +1399,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/user.rs b/crates/t3a-en
          out.extend_from_slice(&mark.consumed.to_le_bytes());
          out.extend_from_slice(&mark.prefix_hash.to_le_bytes());
          out.extend_from_slice(&self.clock.to_le_bytes());
-@@ -291,6 +481,21 @@
+@@ -291,6 +481,21 @@ impl MemoryUser {
          out.extend_from_slice(&n.to_le_bytes());
          out.extend_from_slice(&body);
  
@@ -1412,7 +1421,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/user.rs b/crates/t3a-en
          let sum = fnv64(&out);
          out.extend_from_slice(&sum.to_le_bytes());
          out
-@@ -308,7 +513,8 @@
+@@ -308,7 +513,8 @@ impl MemoryUser {
              return None;
          }
          let mut r = Reader { b: data, at: 0 };
@@ -1422,7 +1431,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/user.rs b/crates/t3a-en
              return None;
          }
          let mark = SnapshotMark {
-@@ -339,6 +545,13 @@
+@@ -339,6 +545,13 @@ impl MemoryUser {
              let w = r.str()?;
              u.words.insert(w, r.u32()?);
          }
@@ -1436,7 +1445,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/user.rs b/crates/t3a-en
          (r.at == data.len()).then_some((u, mark))
      }
  
-@@ -346,7 +559,7 @@
+@@ -346,7 +559,7 @@ impl MemoryUser {
      /// in the order they were last used (so the most recent choice per key stays first), each
      /// repeated `count` times up to `max_repeat`, then the negative evidence.
      pub fn to_records(&self, ts: u32, max_repeat: u32) -> Vec<crate::journal::JournalRecord> {
@@ -1445,7 +1454,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/user.rs b/crates/t3a-en
          let mut picks: Vec<(u64, &str, &Choice)> = self
              .choices
              .iter()
-@@ -356,7 +569,7 @@
+@@ -356,7 +569,7 @@ impl MemoryUser {
          let mut out = Vec::new();
          for (_, key, c) in picks {
              for _ in 0..c.count.clamp(1, max_repeat) {
@@ -1454,7 +1463,7 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/user.rs b/crates/t3a-en
                      out.push(r);
                  }
              }
-@@ -370,6 +583,15 @@
+@@ -370,6 +583,15 @@ impl MemoryUser {
                  }
              }
          }
@@ -1470,12 +1479,12 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/user.rs b/crates/t3a-en
          out
      }
  }
-@@ -446,7 +668,51 @@
+@@ -446,6 +668,50 @@ mod tests {
          assert!(u.sticky("k1").is_none());
      }
  
 +    /// Kanmli: personal learning wins over the base, key by key; elsewhere the base applies.
-     #[test]
++    #[test]
 +    fn layered_base_under_personal() {
 +        let mut base = MemoryUser::new();
 +        base.record("9dim", "قديم", 0, false, None); // U+0642 U+062F U+064A U+0645
@@ -1518,11 +1527,10 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/user.rs b/crates/t3a-en
 +        assert_eq!(l.sticky("lila"), None, "a rejected default word is not put first");
 +    }
 +
-+    #[test]
+     #[test]
      fn records_replay_to_the_same_choices() {
          let mut u = MemoryUser::new();
-         u.record("ahlan", "أهلا", 0, false, None); // U+0623 U+0647 U+0644 U+0627
-@@ -455,7 +721,9 @@
+@@ -455,7 +721,9 @@ mod tests {
          for r in u.to_records(0, 16) {
              let (l, a) = (r.latin_str().unwrap(), r.arabic_str().unwrap());
              match r.kind {
@@ -1533,7 +1541,1581 @@ diff -ruN -x target -x .DS_Store a/crates/t3a-engine/src/user.rs b/crates/t3a-en
                  _ => v.record_negative(l, a),
              }
          }
-diff -ruN -x target -x .DS_Store a/data/seed/overrides.tsv b/data/seed/overrides.tsv
+diff --git a/crates/t3a-hotkey/examples/tsf_profiles.rs b/crates/t3a-hotkey/examples/tsf_profiles.rs
+new file mode 100644
+index 0000000..12a2cc3
+--- /dev/null
++++ b/crates/t3a-hotkey/examples/tsf_profiles.rs
+@@ -0,0 +1,20 @@
++//! Kanmli: print every input profile TSF knows for Arabic (Saudi Arabia), as the Win+Space list
++//! shows them: `tip|layout <TAB> enabled|disabled <TAB> name`. Used by the Windows CI job to check
++//! that the installed keyboard is listed and enabled, and gone after uninstalling.
++//!
++//!   cargo run -p t3a-hotkey --example tsf_profiles --target x86_64-pc-windows-msvc
++
++#[cfg(not(windows))]
++fn main() {}
++
++#[cfg(windows)]
++fn main() {
++    for p in t3a_hotkey::profile::list_profiles(0x0401) {
++        println!(
++            "{}\t{}\t{}",
++            if p.tip { "tip" } else { "layout" },
++            if p.enabled { "enabled" } else { "disabled" },
++            p.name
++        );
++    }
++}
+diff --git a/crates/t3a-hotkey/src/lib.rs b/crates/t3a-hotkey/src/lib.rs
+index d693703..bbafbf7 100644
+--- a/crates/t3a-hotkey/src/lib.rs
++++ b/crates/t3a-hotkey/src/lib.rs
+@@ -202,7 +202,7 @@ mod tests {
+     #[test]
+     fn only_unchosen_arabic_layouts_are_strays() {
+         let tip =
+-            "0401:{8A4B9277-1E2E-45E0-92A2-83FED833D8BF}{90D49398-54D3-4F08-9C15-0B38D0820A87}";
++            "0401:{D0B0765D-B266-4F5C-BB23-2001E49483F7}{CDCE6BAA-CBE0-48A1-8E87-D977552F1E39}";
+         let only_tip = vec![tip.to_string()];
+         assert!(stray_arabic_layout("0401:00000401", &only_tip));
+         assert!(!stray_arabic_layout("0401:00000409", &only_tip)); // hidden base layout
+diff --git a/crates/t3a-hotkey/src/profile.rs b/crates/t3a-hotkey/src/profile.rs
+index 46b4363..1856261 100644
+--- a/crates/t3a-hotkey/src/profile.rs
++++ b/crates/t3a-hotkey/src/profile.rs
+@@ -32,7 +32,7 @@ use windows::Win32::UI::TextServices::{
+ /// ar-SA, the one language Type3arabi registers under (ADR-0009).
+ const LANG: &str = "ar-SA";
+ const TIP: &str =
+-    "0401:{8A4B9277-1E2E-45E0-92A2-83FED833D8BF}{90D49398-54D3-4F08-9C15-0B38D0820A87}";
++    "0401:{D0B0765D-B266-4F5C-BB23-2001E49483F7}{CDCE6BAA-CBE0-48A1-8E87-D977552F1E39}";
+ const ILOT_UNINSTALL: u32 = 0x1;
+ 
+ /// `input.dll!InstallLayoutOrTip` (no import library ships with the SDK: resolved at runtime).
+diff --git a/crates/t3a-paths/src/lib.rs b/crates/t3a-paths/src/lib.rs
+index 6180c25..8903f36 100644
+--- a/crates/t3a-paths/src/lib.rs
++++ b/crates/t3a-paths/src/lib.rs
+@@ -2,7 +2,8 @@
+ 
+ use std::path::PathBuf;
+ 
+-pub const APP_DIR_NAME: &str = "Type3arabi";
++/// Kanmli: its own folders (`%ProgramFiles%\Kanmli`, `%LOCALAPPDATA%\Kanmli`), never Type3arabi's.
++pub const APP_DIR_NAME: &str = "Kanmli";
+ pub const DATA_FILE_NAME: &str = "type3arabi.dat";
+ pub const CONFIG_FILE_NAME: &str = "config.toml";
+ pub const STATE_FILE_NAME: &str = "state.toml";
+@@ -17,12 +18,12 @@ pub const HOTKEY_STATUS_NAME: &str = "hotkey-status.txt";
+ /// SDDL SIDs granted read access to the user dir.
+ pub const APPCONTAINER_SIDS: [&str; 2] = ["S-1-15-2-1", "S-1-15-2-2"];
+ /// Named mutex for journal compaction (docs/03 §9.4).
+-pub const COMPACTION_MUTEX: &str = "Local\\Type3arabi.UserStore";
++pub const COMPACTION_MUTEX: &str = "Local\\Kanmli.UserStore";
+ 
+ #[cfg(windows)]
+ pub fn install_dir() -> PathBuf {
+     use std::env;
+-    // On 64-bit Windows, both x64 and x86 processes should access %ProgramFiles%\Type3arabi (not Program Files (x86))
++    // On 64-bit Windows, both x64 and x86 processes should access %ProgramFiles%\Kanmli (not Program Files (x86))
+     if let Ok(pf64) = env::var("ProgramW6432") {
+         PathBuf::from(pf64).join(APP_DIR_NAME)
+     } else if let Ok(pf) = env::var("ProgramFiles") {
+@@ -198,9 +199,9 @@ mod tests {
+     #[test]
+     fn test_paths_sane() {
+         let idir = install_dir();
+-        assert!(idir.to_string_lossy().contains("Type3arabi"));
++        assert!(idir.to_string_lossy().contains("Kanmli"));
+         let udir = user_dir();
+-        assert!(udir.to_string_lossy().contains("Type3arabi"));
++        assert!(udir.to_string_lossy().contains("Kanmli"));
+         let data_path = data_file_path();
+         assert!(data_path.ends_with(DATA_FILE_NAME));
+     }
+diff --git a/crates/t3a-tip/build.rs b/crates/t3a-tip/build.rs
+index ab24d19..5a24966 100644
+--- a/crates/t3a-tip/build.rs
++++ b/crates/t3a-tip/build.rs
+@@ -9,8 +9,8 @@ fn main() {
+         return;
+     }
+     let rc = version_rc(
+-        "Type3arabi Arabic keyboard (TSF text input processor)",
+-        "t3a_tip.dll",
++        "Kanmli Arabic keyboard (TSF text input processor)",
++        "Kanmli.dll", // Kanmli: shipped under this name (windows/package.ps1)
+         0x2, // VFT_DLL
+     );
+     let out = std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("t3a_tip.rc");
+@@ -20,6 +20,17 @@ fn main() {
+         .unwrap();
+ }
+ 
++/// Kanmli's version, from the repository's `app/Info.plist` (`CFBundleShortVersionString`).
++fn kanmli_version() -> Option<String> {
++    let plist = std::path::Path::new(&std::env::var("CARGO_MANIFEST_DIR").ok()?)
++        .join("../../../../app/Info.plist");
++    println!("cargo:rerun-if-changed={}", plist.display());
++    let text = std::fs::read_to_string(plist).ok()?;
++    let after = text.split("<key>CFBundleShortVersionString</key>").nth(1)?;
++    let v = after.split("<string>").nth(1)?.split("</string>").next()?.trim();
++    (!v.is_empty()).then(|| v.to_string())
++}
++
+ /// Absolute path of `res/<name>` as rc.exe wants it: no `\\?\` prefix, backslashes escaped.
+ fn res(name: &str) -> String {
+     std::path::Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap())
+@@ -34,7 +45,8 @@ fn res(name: &str) -> String {
+ 
+ /// Icons + VERSIONINFO (t3a-hotkey/build.rs has the same VERSIONINFO with the color app icon).
+ fn version_rc(description: &str, file: &str, file_type: u32) -> String {
+-    let version = std::env::var("CARGO_PKG_VERSION").unwrap();
++    // Kanmli: the product's version (app/Info.plist, the Mac app's), not the engine's.
++    let version = kanmli_version().unwrap_or_else(|| std::env::var("CARGO_PKG_VERSION").unwrap());
+     let nums: Vec<u16> = version
+         .split(['.', '-'])
+         .take(3)
+@@ -58,13 +70,13 @@ BEGIN
+   BEGIN
+     BLOCK "040904B0"
+     BEGIN
+-      VALUE "CompanyName", "Type3arabi"
++      VALUE "CompanyName", "Kanmli"
+       VALUE "FileDescription", "{description}"
+       VALUE "FileVersion", "{version}"
+       VALUE "InternalName", "{file}"
+-      VALUE "LegalCopyright", "© 2026 Hassan Obaida. Apache-2.0"
++      VALUE "LegalCopyright", "© 2026 Kanmli contributors; Type3arabi engine © 2026 Hassan Obaida. Apache-2.0"
+       VALUE "OriginalFilename", "{file}"
+-      VALUE "ProductName", "Type3arabi"
++      VALUE "ProductName", "Kanmli"
+       VALUE "ProductVersion", "{version}"
+     END
+   END
+diff --git a/crates/t3a-tip/examples/imm32_harness.rs b/crates/t3a-tip/examples/imm32_harness.rs
+index daf2326..e3fef53 100644
+--- a/crates/t3a-tip/examples/imm32_harness.rs
++++ b/crates/t3a-tip/examples/imm32_harness.rs
+@@ -361,7 +361,7 @@ mod harness {
+                 let h = FindWindowExW(
+                     None,
+                     after,
+-                    w!("Type3arabi_CandidateWindow"),
++                    w!("Kanmli_CandidateWindow"),
+                     PCWSTR::null(),
+                 )
+                 .ok()?;
+@@ -411,7 +411,7 @@ mod harness {
+     // -----------------------------------------------------------------------------------------
+     // This build's DLL behind the registered profile (per-user COM entry for milliseconds)
+ 
+-    const TIP_KEY: &str = "Software\\Classes\\CLSID\\{8A4B9277-1E2E-45E0-92A2-83FED833D8BF}";
++    const TIP_KEY: &str = "Software\\Classes\\CLSID\\{D0B0765D-B266-4F5C-BB23-2001E49483F7}";
+     const OWNER_MARK: &str = "T3aImm32Harness";
+ 
+     fn wide(s: &str) -> Vec<u16> {
+@@ -541,7 +541,7 @@ mod harness {
+     pub fn run() -> i32 {
+         let installed = std::env::var_os("T3A_INSTALLED").is_some();
+         let sandbox = std::env::temp_dir().join(format!("t3a-imm32-{}", std::process::id()));
+-        let _ = std::fs::create_dir_all(sandbox.join("Type3arabi"));
++        let _ = std::fs::create_dir_all(sandbox.join("Kanmli"));
+         let mut dll = None;
+         if !installed {
+             // This build's DLL + the repo's data next to it (the TIP reads type3arabi.dat beside itself).
+@@ -559,14 +559,20 @@ mod harness {
+                 println!("FAIL: could not copy {}", built.display());
+                 return 2;
+             }
+-            let repo_dat =
+-                Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/type3arabi.dat");
+-            if repo_dat.exists() {
++            // Kanmli: the release model in the repository's models/ (scripts/fetch-model.sh) first.
++            let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
++            if let Some(repo_dat) = [
++                manifest.join("../../../../models/type3arabi.dat"),
++                manifest.join("../../target/type3arabi.dat"),
++            ]
++            .into_iter()
++            .find(|p| p.exists())
++            {
+                 let _ = std::fs::copy(&repo_dat, sandbox.join("type3arabi.dat"));
+             }
+             // Learning off, fixed dialect, never the user's own store (as tsf_harness).
+             let _ = std::fs::write(
+-                sandbox.join("Type3arabi").join("config.toml"),
++                sandbox.join("Kanmli").join("config.toml"),
+                 "[learning]\nenabled = false\n\n[dialect]\nprofile = \"LEV\"\n",
+             );
+             std::env::set_var("LOCALAPPDATA", &sandbox);
+@@ -659,7 +665,7 @@ mod harness {
+             let activated = activate();
+             drop(over); // the per-user entry lives only until this build is loaded
+             if let Err(e) = activated {
+-                println!("SKIP: the Type3arabi profile is not registered on this PC ({e})");
++                println!("SKIP: the Kanmli profile is not registered on this PC ({e})");
+                 return 4;
+             }
+             let loaded = loaded_tip();
+diff --git a/crates/t3a-tip/examples/tsf_harness.rs b/crates/t3a-tip/examples/tsf_harness.rs
+index f2ffecf..1ca9191 100644
+--- a/crates/t3a-tip/examples/tsf_harness.rs
++++ b/crates/t3a-tip/examples/tsf_harness.rs
+@@ -20,7 +20,7 @@ fn main() {
+     let exe = std::env::current_exe().unwrap_or_default();
+     if exe
+         .file_name()
+-        .is_some_and(|n| n == "Type3arabi Settings.exe")
++        .is_some_and(|n| n == "Kanmli Settings.exe")
+     {
+         if let Some(dir) = std::env::var_os("LOCALAPPDATA") {
+             let args: Vec<String> = std::env::args().skip(1).collect();
+@@ -185,7 +185,7 @@ mod harness {
+ 
+     /// File the stand-in Settings app writes when it is started.
+     pub fn settings_marker(local_app_data: &std::path::Path) -> std::path::PathBuf {
+-        local_app_data.join("Type3arabi").join("settings-opened")
++        local_app_data.join("Kanmli").join("settings-opened")
+     }
+ 
+     /// Our own popup: another process (e.g. an app using the installed Type3arabi) may have a
+@@ -198,7 +198,7 @@ mod harness {
+                 let h = FindWindowExW(
+                     None,
+                     after,
+-                    w!("Type3arabi_CandidateWindow"),
++                    w!("Kanmli_CandidateWindow"),
+                     PCWSTR::null(),
+                 )
+                 .ok()?;
+@@ -518,7 +518,7 @@ mod harness {
+         if tray_button(tm).is_some() {
+             return Err("button still there after Hide".into());
+         }
+-        let cfg = local.join("Type3arabi").join("config.toml");
++        let cfg = local.join("Kanmli").join("config.toml");
+         let text = std::fs::read_to_string(&cfg).map_err(|e| format!("config: {e}"))?;
+         if !text.contains("tray_icon = false") {
+             return Err("Hide did not write tray_icon = false".into());
+@@ -751,6 +751,59 @@ mod harness {
+             .unwrap_or_default()
+     }
+ 
++    /// Kanmli: switch the sandbox's config.toml to a fresh install's (Darija; learning off so no word
++    /// depends on another), then type every word of the Darija list followed by Space, each in a
++    /// fresh focus (no previous-word context), and compare the inserted word with Kanmli for Mac's
++    /// first choice (`eval/expected/darija-182.darija.tsv`), harakat ignored as in the accuracy lists.
++    /// Returns the number of failures (0 or 1).
++    fn kanmli_darija(sink: &ITfKeyEventSink, ctx: &ITfContext, edit: HWND) -> usize {
++        let local = std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default());
++        let mut config = t3a_tip::kanmli::config_from(None);
++        config.learning_enabled = false;
++        if std::fs::write(local.join("Kanmli").join("config.toml"), config.to_toml()).is_err() {
++            println!("FAIL: Darija: could not write config.toml");
++            return 1;
++        }
++        let list = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
++            .join("../../../../eval/expected/darija-182.darija.tsv");
++        let Ok(golden) = std::fs::read_to_string(&list) else {
++            println!("FAIL: Darija: {} not found", list.display());
++            return 1;
++        };
++        let strip = t3a_engine::arabic::strip_marks;
++        let (mut n, mut differ) = (0, Vec::new());
++        for line in golden.lines().filter(|l| !l.is_empty() && !l.starts_with('#')) {
++            let (latin, want) = line.split_once('\t').unwrap_or((line, ""));
++            unsafe {
++                let _ = SetWindowTextW(edit, w!(""));
++            }
++            pump();
++            let keys = format!("{FOCUS_AWAY}{latin} ");
++            let ok = type_keys(sink, ctx, &keys);
++            let (esc_w, esc_l) = key(0x1B);
++            let _ = unsafe { sink.OnKeyDown(ctx, esc_w, esc_l) };
++            pump();
++            let got = text(edit);
++            n += 1;
++            if !ok || strip(got.trim_end()) != strip(want) || !got.ends_with(' ') {
++                differ.push(format!("{latin}: {got:?} (Mac: {want})"));
++            }
++        }
++        if differ.is_empty() {
++            println!("PASS Darija through the keyboard: {n} of {n} words as Kanmli for Mac");
++            0
++        } else {
++            println!(
++                "FAIL Darija through the keyboard: {} of {n} words differ from Kanmli for Mac:",
++                differ.len()
++            );
++            for d in differ.iter().take(20) {
++                println!("  {d}");
++            }
++            1
++        }
++    }
++
+     unsafe extern "system" fn on_exception(
+         info: *mut windows::Win32::System::Diagnostics::Debug::EXCEPTION_POINTERS,
+     ) -> i32 {
+@@ -771,30 +824,36 @@ mod harness {
+     pub fn run() -> i32 {
+         // Use this checkout's data build: the TIP looks for type3arabi.dat next to its module (here,
+         // this exe) before the installed copy.
+-        let repo_dat =
+-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/type3arabi.dat");
++        // Kanmli: the release model fetched into the repository's models/ (scripts/fetch-model.sh).
++        let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
++        let repo_dat = [
++            manifest.join("../../../../models/type3arabi.dat"),
++            manifest.join("../../target/type3arabi.dat"),
++        ]
++        .into_iter()
++        .find(|p| p.exists());
+         if let Some(dir) = std::env::current_exe()
+             .ok()
+             .and_then(|p| p.parent().map(|d| d.to_path_buf()))
+         {
+-            if repo_dat.exists() {
++            if let Some(repo_dat) = repo_dat {
+                 let _ = std::fs::copy(&repo_dat, dir.join("type3arabi.dat"));
+             }
+         }
+         // Never touch the real user's learning store: point %LOCALAPPDATA% at a fresh temp dir.
+         let sandbox = std::env::temp_dir().join(format!("t3a-harness-{}", std::process::id()));
+-        let _ = std::fs::create_dir_all(sandbox.join("Type3arabi"));
++        let _ = std::fs::create_dir_all(sandbox.join("Kanmli"));
+         // Learning off: scenarios must not depend on each other's commits (sticky choices).
+         let _ = std::fs::write(
+-            sandbox.join("Type3arabi").join("config.toml"),
++            sandbox.join("Kanmli").join("config.toml"),
+             HARNESS_CONFIG,
+         );
+         std::env::set_var("LOCALAPPDATA", &sandbox);
+         // Never switch the signed-in user's real Arabic/Latin mode (a per-process shared-mode compartment).
+         std::env::set_var("T3A_MODE_ISOLATE", "1");
+-        // The TIP starts "Type3arabi Settings.exe" found next to its module (here, this exe).
++        // The TIP starts "Kanmli Settings.exe" found next to its module (here, this exe).
+         let stand_in = std::env::current_exe()
+-            .map(|p| p.with_file_name("Type3arabi Settings.exe"))
++            .map(|p| p.with_file_name("Kanmli Settings.exe"))
+             .unwrap_or_default();
+         let _ = std::fs::copy(std::env::current_exe().unwrap_or_default(), &stand_in);
+         let code = run_in_sandbox();
+@@ -917,7 +976,7 @@ mod harness {
+                 .cast::<windows::Win32::UI::TextServices::ITfFnConfigure>()
+                 .and_then(|f| f.GetDisplayName())
+             {
+-                Ok(name) if name == "Type3arabi Settings" => {}
++                Ok(name) if name == "Kanmli Settings" => {}
+                 other => {
+                     println!("FAIL: ITfFnConfigure: {other:?}");
+                     return 4;
+@@ -1094,6 +1153,9 @@ mod harness {
+                 }
+             }
+ 
++            // Kanmli: Darija through the real key path, as a fresh install types it.
++            failures += kanmli_darija(&sink, &ctx, edit);
++
+             if let Err(e) = check_shared_mode(&tm) {
+                 println!("FAIL: shared mode: {e}");
+                 failures += 1;
+diff --git a/crates/t3a-tip/res/brand.ico b/crates/t3a-tip/res/brand.ico
+index 685c905fd37b413d33ef9bd100e86fed9e8857d2..4132e717e0b704dee240051a35dd47b17bdd0e97 100644
+GIT binary patch
+literal 8613
+zcmaiZcRZE-|NmuVuOo3n;dC-0j+sq5<XG9|NM<s!$(|X<&Z_K@LpC?ZC}l><Ovv6&
+zNU}%a`|iH~`Tg;GJU-XsILCFJ>pItXKVQ%BdP5KiL;*1|L15vA>PR8T7W~J;^51$9
+z83eI|KREoq^=NVkYNY^sa{sr!dJcjxv=GG4|KEBfB?O7VAP9x}Z+(Lbf*QfG(YiXf
+z>1o($z*c&UI$9rm{yifT75FWPYv;@of=K-_=$nQ<S@;xDO-FmC$lRlTJ|1$3Ja=^-
+zhkR2z*(4{HGC{iwdgY|7R*%@q1chRapPW*2&~nf=*$bVoiT<R@X8KCTOdgYf>G!sc
+zHEN=Lau6y|^wQg6CGcEz>kSLp7oQ)BrN>cHnZMe2GO3`X)DRjR!X=faalLqWRq4*1
+zJ1u>EeJ7R`d*~%i5~C66gz3G#y^gM~u0;MA@;pP~7iFcT{Y?YMG{mefxAM}`W%nkU
+z)L(&T{_sf4mRaw9nHSCHyWO@0x!(En(RB<SoNU_K*?o+`-E-7__uxfT6lKZS`hssx
+zKwc?$mse20)ZCNs_V!jo+qk;Awn`I`80IJ5-WNGIQUVkQmX?sWZ{LP?e+R~i-hc2w
+zOiu1|PY-pU?RlfC7-ms~O2g#U7z6_Y!|vKz%+ZnW{=q?X0hQzRn@qa=EWZMCCnrtK
+z?%h*1f+cmnzP9R_VO66}z@`xhlFrV~A8o|yCY{jXC_3tnXZj_by}fiUE-r9u2!$vh
+zVEcrwUx%r}y1TnsXwJ!IGmK&(H8nLj7uTalkD?w+3Htl{bGb;e&MhyiLiG&|k}p2@
+zeE4wAjdL-J%)-MX<v~^V{5%gC8QGgRZ;t2B6GDW9h2QM$dDYj~+jx4WE-yd)xw*L|
+z&lmzuFknqeezUc+von}^cz8INfUS65>cB*fsTvzL*G@x5k2*-2nV9I!9!O^Pt&NYT
+z*JCS2zkdBXTR;A|Ym=<!*Dn+z%;TpAhq7WW@z0+>!~IaU&TVsZbN`|tJ5Ry1Pj?1(
+z;&5<f`GNCu!D<@GXf!%bR1K|#*FPG!lX#P?fj17mqIKbDTKbH(;Zf11zj@6JKqG`v
+z)j?OPScLt5F#ESESpLOqeDo!H2qJU(53?0UH5xV;7KMffll7n1$JK^Z!=--Z_aovg
+zt_b1yd4oc5q4lA4bnue4keHugI0`EyzZFsp7o8WH*M<@*R|{+V=OtBvU4iH1NUWmy
+z$at%-LRhsN%0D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
+
+literal 6723
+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
+T^XpQ*ob~Y%Cmd1#ubcfJ?aqF;
+
+diff --git a/crates/t3a-tip/res/make_icons.py b/crates/t3a-tip/res/make_icons.py
+index ae0b9ba..6d5082b 100644
+--- a/crates/t3a-tip/res/make_icons.py
++++ b/crates/t3a-tip/res/make_icons.py
+@@ -48,6 +48,8 @@ def mode_icon(text: str, font_file: str, size: int, box: float) -> Image.Image:
+ 
+ 
+ def brand_icon(size: int) -> Image.Image:
++    """Kanmli's mark: a Latin "a" and an Arabic "ع" side by side, black in a white box (the Mac menu
++    icon's design). Upstream's own mark is not used."""
+     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+     big = size * SS
+     box = Image.new("L", (big, big), 0)
+@@ -58,7 +60,21 @@ def brand_icon(size: int) -> Image.Image:
+     white = Image.new("RGBA", (size, size), (255, 255, 255, 255))
+     white.putalpha(box)
+     img = Image.alpha_composite(img, white)
+-    g = glyph_mask("t3", "manrope-latin-800-normal.woff2", size, 0.62)
++    g = Image.new("L", (size * SS, size * SS), 0)
++    draw = ImageDraw.Draw(g)
++    for text, font_file, cx, height in (
++        ("a", "manrope-latin-800-normal.woff2", 0.28, 0.40),
++        ("ع", "kufam-arabic-700-normal.woff2", 0.72, 0.50),
++    ):
++        # Fit the glyph's height to `height` of the icon, centred on `cx`, at its own proportions.
++        font = ImageFont.truetype(str(FONTS / font_file), size * SS)
++        l, t, r, b = font.getbbox(text)
++        font = ImageFont.truetype(str(FONTS / font_file), max(1, int(size * SS * height * size * SS / (b - t))))
++        l, t, r, b = font.getbbox(text)
++        x = cx * size * SS - (r - l) / 2 - l
++        y = (size * SS - (b - t)) / 2 - t
++        draw.text((x, y), text, font=font, fill=255)
++    g = g.resize((size, size), Image.LANCZOS)
+     black = Image.new("RGBA", (size, size), (0, 0, 0, 255))
+     black.putalpha(g)
+     return Image.alpha_composite(img, black)
+diff --git a/crates/t3a-tip/src/ids.rs b/crates/t3a-tip/src/ids.rs
+index 09bfad3..323946e 100644
+--- a/crates/t3a-tip/src/ids.rs
++++ b/crates/t3a-tip/src/ids.rs
+@@ -1,27 +1,30 @@
+ //! Fixed identities (docs/02 §1). NEVER change after the first public release.
++//!
++//! Kanmli: every GUID here is Kanmli's own, so Kanmli never collides with an installed Type3arabi
++//! (upstream's identities are listed in docs/02 §1 of upstream's documentation).
+ 
+-/// TIP CLSID {8A4B9277-1E2E-45E0-92A2-83FED833D8BF}
+-pub const CLSID_TIP: u128 = 0x8A4B9277_1E2E_45E0_92A2_83FED833D8BF;
+-/// Profile GUID {90D49398-54D3-4F08-9C15-0B38D0820A87}
+-pub const GUID_PROFILE: u128 = 0x90D49398_54D3_4F08_9C15_0B38D0820A87;
+-/// Display attribute: composing preview {3F94CF8A-3689-49C9-9597-18F7435E0FE8}
+-pub const GUID_DISPLAY_ATTR_INPUT: u128 = 0x3F94CF8A_3689_49C9_9597_18F7435E0FE8;
+-/// Display attribute: tashkeel editing {5AD3E153-E0D0-41BA-8D1E-E8B312230016}
+-pub const GUID_DISPLAY_ATTR_TASHKEEL: u128 = 0x5AD3E153_E0D0_41BA_8D1E_E8B312230016;
+-/// Private compartment: engine mode {62E8BEAD-7142-47C3-9555-656FC8A9E8FA}
+-pub const GUID_COMPARTMENT_MODE: u128 = 0x62E8BEAD_7142_47C3_9555_656FC8A9E8FA;
+-/// Preserved key: Arabic/Latin toggle {35746905-7855-46BE-A409-AF7CC35C8FF7}
+-pub const GUID_PRESERVED_TOGGLE: u128 = 0x35746905_7855_46BE_A409_AF7CC35C8FF7;
+-/// MSI UpgradeCode {C71F4AAE-43FF-47DA-B6F0-582B0611BAF6} (used by installer/, kept here for one source of truth)
+-pub const MSI_UPGRADE_CODE: u128 = 0xC71F4AAE_43FF_47DA_B6F0_582B0611BAF6;
+-/// Reserved (reconversion function provider) {51D93195-3C9E-4C04-BDE1-419D15F1015C}
+-pub const GUID_RESERVED_RECONVERSION: u128 = 0x51D93195_3C9E_4C04_BDE1_419D15F1015C;
++/// TIP CLSID {D0B0765D-B266-4F5C-BB23-2001E49483F7}
++pub const CLSID_TIP: u128 = 0xD0B0765D_B266_4F5C_BB23_2001E49483F7;
++/// Profile GUID {CDCE6BAA-CBE0-48A1-8E87-D977552F1E39}
++pub const GUID_PROFILE: u128 = 0xCDCE6BAA_CBE0_48A1_8E87_D977552F1E39;
++/// Display attribute: composing preview {A7A67710-629F-4DA4-93AA-BDEE4B172898}
++pub const GUID_DISPLAY_ATTR_INPUT: u128 = 0xA7A67710_629F_4DA4_93AA_BDEE4B172898;
++/// Display attribute: tashkeel editing {34C039D4-C731-45FD-9764-356253AEF414}
++pub const GUID_DISPLAY_ATTR_TASHKEEL: u128 = 0x34C039D4_C731_45FD_9764_356253AEF414;
++/// Private compartment: engine mode {79CEC18B-0743-47F1-B4DB-A3DA6A8F348E}
++pub const GUID_COMPARTMENT_MODE: u128 = 0x79CEC18B_0743_47F1_B4DB_A3DA6A8F348E;
++/// Preserved key: Arabic/Latin toggle {8CEAAA9E-AD4C-4B1E-9319-1CC04E3946E8}
++pub const GUID_PRESERVED_TOGGLE: u128 = 0x8CEAAA9E_AD4C_4B1E_9319_1CC04E3946E8;
++/// MSI UpgradeCode {CF8AFAA8-5C08-4748-B985-336CADC803A3} (kept here for one source of truth)
++pub const MSI_UPGRADE_CODE: u128 = 0xCF8AFAA8_5C08_4748_B985_336CADC803A3;
++/// Reserved (reconversion function provider) {423D2C72-3567-459F-A456-4780B7D63508}
++pub const GUID_RESERVED_RECONVERSION: u128 = 0x423D2C72_3567_459F_A456_4780B7D63508;
+ 
+ /// Profile description shown by Windows.
+-pub const PROFILE_DESCRIPTION: &str = "Type3arabi";
++pub const PROFILE_DESCRIPTION: &str = "Kanmli";
+ 
+ /// The single LANGID the profile is registered under (docs/02 §2.1, Owner decision O10):
+-/// ar-SA. Users see exactly one entry, "Arabic (Saudi Arabia) · Type3arabi"; dialects are an engine
++/// ar-SA. Users see exactly one entry, "Arabic (Saudi Arabia) · Kanmli"; dialects are an engine
+ /// concern, never a user-visible keyboard choice.
+ pub const LANGID: u16 = 0x0401;
+ 
+@@ -32,8 +35,8 @@ pub const LEGACY_LANGIDS: [u16; 16] = [
+     0x3401, 0x3801, 0x3C01, 0x4001,
+ ];
+ 
+-/// `dwExtraInfo` tag for keys we re-inject (docs/02 §5.3): "T3AR".
+-pub const REINJECT_MAGIC: usize = 0x5433_4152;
++/// `dwExtraInfo` tag for keys we re-inject (docs/02 §5.3). Kanmli: "KNML" (upstream's is "T3AR").
++pub const REINJECT_MAGIC: usize = 0x4B4E_4D4C;
+ 
+ /// Format a GUID as registry text `{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}`.
+ pub fn guid_string(g: u128) -> String {
+@@ -52,17 +55,16 @@ pub fn guid_string(g: u128) -> String {
+ mod tests {
+     use super::*;
+     #[test]
+-    fn guid_text_matches_docs() {
++    fn guid_text_and_kanmli_identity() {
+         assert_eq!(
+             guid_string(CLSID_TIP),
+-            "{8A4B9277-1E2E-45E0-92A2-83FED833D8BF}"
++            "{D0B0765D-B266-4F5C-BB23-2001E49483F7}"
+         );
+         assert_eq!(
+             guid_string(GUID_PROFILE),
+-            "{90D49398-54D3-4F08-9C15-0B38D0820A87}"
++            "{CDCE6BAA-CBE0-48A1-8E87-D977552F1E39}"
+         );
+-        let docs = include_str!("../../../docs/02-tsf-integration.md");
+-        for g in [
++        let all = [
+             CLSID_TIP,
+             GUID_PROFILE,
+             GUID_DISPLAY_ATTR_INPUT,
+@@ -71,12 +73,16 @@ mod tests {
+             GUID_PRESERVED_TOGGLE,
+             MSI_UPGRADE_CODE,
+             GUID_RESERVED_RECONVERSION,
+-        ] {
++        ];
++        // Kanmli: none of upstream's identities (docs/02 §1) is reused, and all are distinct.
++        let docs = include_str!("../../../docs/02-tsf-integration.md");
++        for (i, g) in all.iter().enumerate() {
+             assert!(
+-                docs.contains(&guid_string(g)),
+-                "{} missing from docs/02 §1",
+-                guid_string(g)
++                !docs.contains(&guid_string(*g)),
++                "{} is upstream's",
++                guid_string(*g)
+             );
++            assert!(all[i + 1..].iter().all(|h| h != g));
+         }
+         assert_eq!(LANGID & 0x3FF, 0x01); // LANG_ARABIC
+         assert!(LEGACY_LANGIDS.iter().all(|l| l & 0x3FF == 0x01));
+diff --git a/crates/t3a-tip/src/kanmli.rs b/crates/t3a-tip/src/kanmli.rs
+new file mode 100644
+index 0000000..5a913d0
+--- /dev/null
++++ b/crates/t3a-tip/src/kanmli.rs
+@@ -0,0 +1,302 @@
++//! Kanmli on Windows: what the keyboard (`win::service`) takes from Kanmli, in portable code that is
++//! built and tested on every OS.
++//!
++//! - Darija by default (`config_from`); the dialect menu's order is `traymenu::DIALECTS`.
++//! - The default word list (`default-words.tsv` in the install folder) as the lowest learned layer,
++//!   for the dialect being typed (`DefaultWords`).
++//! - A writing profile saved by Kanmli, put in the user folder as `user\base.kanmli`, as the base layer
++//!   (`load_base`).
++//! - Learning as in Kanmli for Mac (`record_commit`): a plain Space, Enter or punctuation on the first
++//!   word is a light vote that never puts a word first by itself; another word, the Latin kept with
++//!   Esc, or a word edited with the tashkeel editor is a choice, and the first word is turned down.
++//!
++//! The parsing code is Kanmli's own (`core/src/words.rs`, `profile.rs`, `learn.rs`), compiled into this
++//! crate unchanged (see `lib.rs`).
++
++use crate::profile::Profile;
++use crate::words::Words;
++use std::path::{Path, PathBuf};
++use t3a_engine::dialect::{argmax, Dialect, Posterior};
++use t3a_engine::user::RAW_LATIN;
++use t3a_engine::{Config, Engine, Session, UserStore};
++
++/// The dialect of a fresh install: Darija.
++pub const DEFAULT_DIALECT: &str = "MAG";
++/// The default word list, next to the model in the install folder.
++pub const WORDS_FILE_NAME: &str = "default-words.tsv";
++/// A writing profile in the user folder becomes the base (the second name: profiles saved by 0.3).
++pub const BASE_FILE_NAMES: [&str; 2] = ["base.kanmli", "base.lyprofile"];
++
++/// True when `text` (config.toml) sets the dialect itself.
++fn sets_dialect(text: &str) -> bool {
++    let mut table = String::new();
++    for line in text.lines().map(str::trim) {
++        if line.starts_with('[') {
++            table = line.trim_matches(|c| c == '[' || c == ']').trim().to_string();
++            continue;
++        }
++        let Some((key, _)) = line.split_once('=') else {
++            continue;
++        };
++        let key = key.trim();
++        if (table == "dialect" && key == "profile") || (table.is_empty() && key == "dialect.profile") {
++            return true;
++        }
++    }
++    false
++}
++
++/// The keyboard's settings from config.toml (`None`: no file yet). Like upstream's, except that the
++/// dialect is Darija unless the file sets another.
++pub fn config_from(text: Option<&str>) -> Config {
++    let mut c = text.map(|t| Config::parse(t).0).unwrap_or_default();
++    if !text.is_some_and(sets_dialect) {
++        c.dialect_profile = DEFAULT_DIALECT.into();
++    }
++    c
++}
++
++/// The session the keyboard types into (`win::service` creates its sessions with this).
++pub fn session<'e>(engine: &'e Engine, config: &Config) -> Session<'e> {
++    Session::new(engine, config.to_engine_settings())
++}
++
++/// Record a commit in the user store. `index`: the candidate committed (the Latin kept with Esc is
++/// the last one); `explicit`: chosen in the tashkeel editor; `top`: the first candidate, as listed.
++/// Returns the journal records sent.
++pub fn record_commit(
++    store: &UserStore,
++    key: &str,
++    word: &str,
++    index: usize,
++    explicit: bool,
++    top: Option<&str>,
++) -> u64 {
++    if index == 0 && !explicit && word != RAW_LATIN {
++        store.record_weak(key, word)
++    } else {
++        store.record_confirm(key, word, top.filter(|t| *t != word))
++    }
++}
++
++/// The default word list and the dialect its layer was last built for.
++#[derive(Default)]
++pub struct DefaultWords {
++    words: Words,
++    built_for: Option<Dialect>,
++}
++
++impl DefaultWords {
++    /// The first readable file among `candidates`. Rows with problems are left out (the build checks
++    /// the list, so there are none in a release).
++    pub fn load(candidates: &[PathBuf]) -> Self {
++        let text = candidates.iter().find_map(|p| std::fs::read_to_string(p).ok());
++        Self::from_text(text.as_deref().unwrap_or(""))
++    }
++
++    pub fn from_text(text: &str) -> Self {
++        Self {
++            words: Words::parse(text).0,
++            built_for: None,
++        }
++    }
++
++    /// (words, names).
++    pub fn counts(&self) -> (usize, usize) {
++        self.words.counts()
++    }
++
++    /// Put the layer for the dialect being typed (`pi`: the session's dialect posterior; in
++    /// Automatic, the guess so far) under `store`'s base. Does nothing when that dialect did not
++    /// change. Returns whether the layer was rebuilt.
++    pub fn apply(&mut self, store: &UserStore, pi: &Posterior) -> bool {
++        let d = argmax(pi);
++        if self.built_for == Some(d) {
++            return false;
++        }
++        self.built_for = Some(d);
++        store.set_defaults((!self.words.is_empty()).then(|| self.words.for_dialect(d)));
++        true
++    }
++}
++
++/// Where the default word list may be, for a keyboard DLL at `dll`: next to it, one folder up (the
++/// install folder: `<install>\x64\t3a_tip.dll`), then `install_dir`.
++pub fn words_candidates(dll: Option<&Path>, install_dir: &Path) -> Vec<PathBuf> {
++    let mut out = Vec::new();
++    if let Some(dir) = dll.and_then(Path::parent) {
++        out.push(dir.join(WORDS_FILE_NAME));
++        if let Some(up) = dir.parent() {
++            out.push(up.join(WORDS_FILE_NAME));
++        }
++    }
++    out.push(install_dir.join(WORDS_FILE_NAME));
++    out
++}
++
++/// Use the writing profile in `user_dir` (if any) as the base of `store`. Returns its entry count.
++pub fn load_base(store: &UserStore, user_dir: &Path) -> usize {
++    let text = BASE_FILE_NAMES
++        .iter()
++        .find_map(|n| std::fs::read_to_string(user_dir.join(n)).ok());
++    let profile = text
++        .and_then(|t| Profile::parse(&t).ok())
++        .map(|(p, _)| p)
++        .filter(|p| !p.is_empty());
++    let n = profile.as_ref().map_or(0, |p| p.counts().entries);
++    store.set_base(profile.as_ref().map(Profile::to_memory_user));
++    n
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use t3a_engine::normalize::InputChar;
++    use t3a_engine::{NoUser, UserScorer};
++
++    fn root() -> PathBuf {
++        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..")
++    }
++
++    /// The release model, or `None` (the test is skipped with a message) on a checkout without it.
++    fn engine() -> Option<&'static Engine> {
++        let p = root().join("models/type3arabi.dat");
++        let Ok(file) = t3a_data::DataFile::open(&p) else {
++            eprintln!("skipped: {} not found (scripts/fetch-model.sh)", p.display());
++            return None;
++        };
++        let file: &'static t3a_data::DataFile = Box::leak(Box::new(file));
++        let engine = Engine::new(file.view().ok()?).ok()?;
++        Some(Box::leak(Box::new(engine)))
++    }
++
++    fn first(s: &mut Session, latin: &str, user: &dyn UserScorer) -> String {
++        s.reset();
++        for c in latin.chars() {
++            s.push(InputChar::new(c), user);
++        }
++        let top = s.candidates().items.first().map(|c| c.text.clone()).unwrap_or_default();
++        s.reset();
++        top
++    }
++
++    fn tempdir(name: &str) -> PathBuf {
++        let d = std::env::temp_dir().join(format!("kanmli-tip-{name}-{}", std::process::id()));
++        let _ = std::fs::remove_dir_all(&d);
++        d
++    }
++
++    #[test]
++    fn a_fresh_install_types_darija_and_a_config_can_choose_another_dialect() {
++        assert_eq!(config_from(None).dialect_profile, "MAG");
++        assert_eq!(config_from(Some("[learning]\nenabled = false\n")).dialect_profile, "MAG");
++        assert_eq!(config_from(Some("[dialect]\nprofile = \"EGY\"\n")).dialect_profile, "EGY");
++        assert_eq!(config_from(Some("[dialect]\nprofile = \"auto\"\n")).dialect_profile, "auto");
++        // What the tray menu writes keeps the dialect it shows.
++        let mut c = config_from(None);
++        c.dialect_profile = "MSA".into();
++        assert_eq!(config_from(Some(&c.to_toml())).dialect_profile, "MSA");
++        assert_eq!(config_from(Some(&config_from(None).to_toml())).dialect_profile, "MAG");
++        assert_eq!(config_from(None).to_engine_settings().fixed_dialect, Some(Dialect::Mag));
++    }
++
++    /// The keyboard's first choice equals Kanmli for Mac's (the same engine, through the session the
++    /// keyboard creates), for every word of the tuned lists. The expected files come from the Mac
++    /// build: `kanmli-eval <list> --dialect <d> --first` (the macOS CI job checks they are current).
++    #[test]
++    fn first_choices_are_those_of_the_mac_build() {
++        let Some(engine) = engine() else { return };
++        let mut checked = 0;
++        for (list, profile) in [
++            ("darija-182", None),
++            ("darija-dev-60", None),
++            ("standard-arabic-59", Some("[dialect]\nprofile = \"MSA\"\n")),
++        ] {
++            let suffix = if profile.is_some() { "standard" } else { "darija" };
++            let path = root().join(format!("eval/expected/{list}.{suffix}.tsv"));
++            let expected = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
++            let mut s = session(engine, &config_from(profile));
++            let mut differ = Vec::new();
++            for line in expected.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
++                let (latin, want) = line.split_once('\t').unwrap_or((line, ""));
++                let got = first(&mut s, latin, &NoUser);
++                if got != want {
++                    differ.push(format!("{latin}: {got} (Mac: {want})"));
++                }
++                checked += 1;
++            }
++            assert!(differ.is_empty(), "{list}: {}", differ.join(", "));
++        }
++        assert_eq!(checked, 182 + 60 + 59);
++    }
++
++    #[test]
++    fn learning_a_plain_space_is_a_light_vote_and_a_pick_is_a_choice() {
++        let dir = tempdir("learn");
++        let store = UserStore::open(&dir, false).unwrap();
++        // "9dim" read as قدم first; the user commits the first word with Space: no sticky choice.
++        assert_eq!(record_commit(&store, "9dim", "قدم", 0, false, Some("قدم")), 1);
++        assert_eq!(store.sticky("9dim"), None);
++        assert!(store.usr("9dim", "قدم") > 0.0);
++        // Then picks the second word: a choice, the first word turned down.
++        // A choice and the first word turned down: two journal records.
++        assert_eq!(record_commit(&store, "9dim", "قديم", 1, false, Some("قدم")), 2);
++        assert_eq!(store.sticky("9dim").as_deref(), Some("قديم"));
++        assert_eq!(store.rejected("9dim"), vec!["قدم".to_string()]);
++        // The Latin kept with Esc is a choice too, even when it is the only candidate.
++        record_commit(&store, "hello", RAW_LATIN, 0, false, Some(RAW_LATIN));
++        assert_eq!(store.sticky("hello").as_deref(), Some(RAW_LATIN));
++        // A word finished in the tashkeel editor is a choice.
++        record_commit(&store, "shukran", "شكراً", 0, true, Some("شكراً"));
++        assert_eq!(store.sticky("shukran").as_deref(), Some("شكراً"));
++        drop(store);
++        let _ = std::fs::remove_dir_all(&dir);
++    }
++
++    const SAMPLE: &str = "latin\tarabic\tkind\tdialects\n\
++        9dim\tقديم\tword\tMAG\n\
++        blablaz\tبلابلاز\tname\tall\n";
++
++    #[test]
++    fn default_words_and_a_base_profile_rank_under_personal_learning() {
++        let Some(engine) = engine() else { return };
++        let dir = tempdir("layers");
++        let store = UserStore::open(&dir.join("user"), false).unwrap();
++        let mut words = DefaultWords::from_text(SAMPLE);
++        assert_eq!(words.counts(), (1, 1));
++        let mut s = session(engine, &config_from(None));
++        assert!(words.apply(&store, &s.dialect()));
++        assert!(!words.apply(&store, &s.dialect()), "built once per dialect");
++        assert_eq!(first(&mut s, "9dim", &store), "قديم");
++        assert_eq!(first(&mut s, "blablaz", &store), "بلابلاز");
++        // In standard Arabic only the rows for every dialect apply.
++        let msa = config_from(Some("[dialect]\nprofile = \"MSA\"\n"));
++        s.set_settings(msa.to_engine_settings());
++        assert!(words.apply(&store, &s.dialect()));
++        assert_ne!(first(&mut s, "9dim", &store), "قديم");
++        assert_eq!(first(&mut s, "blablaz", &store), "بلابلاز");
++        // A base profile in the user folder wins over the list; personal learning over both.
++        s.set_settings(config_from(None).to_engine_settings());
++        words.apply(&store, &s.dialect());
++        std::fs::write(
++            dir.join("user/base.kanmli"),
++            "Kanmli writing profile\t1\n9dim\tقدم\tchosen\t1\n",
++        )
++        .unwrap();
++        assert_eq!(load_base(&store, &dir.join("user")), 1);
++        assert_eq!(first(&mut s, "9dim", &store), "قدم");
++        record_commit(&store, "9dim", "قديم", 1, false, Some("قدم"));
++        assert_eq!(first(&mut s, "9dim", &store), "قديم");
++        drop(store);
++        let _ = std::fs::remove_dir_all(&dir);
++    }
++
++    #[test]
++    fn the_word_list_is_found_in_the_install_folder() {
++        let dll = Path::new("C:/Program Files/Kanmli/x64/t3a_tip.dll");
++        let c = words_candidates(Some(dll), Path::new("C:/Program Files/Kanmli"));
++        assert_eq!(c[0], Path::new("C:/Program Files/Kanmli/x64").join(WORDS_FILE_NAME));
++        assert_eq!(c[1], Path::new("C:/Program Files/Kanmli").join(WORDS_FILE_NAME));
++        assert!(DefaultWords::load(&[PathBuf::from("/nonexistent")]).counts() == (0, 0));
++    }
++}
+diff --git a/crates/t3a-tip/src/lib.rs b/crates/t3a-tip/src/lib.rs
+index dc7d3fe..1a78933 100644
+--- a/crates/t3a-tip/src/lib.rs
++++ b/crates/t3a-tip/src/lib.rs
+@@ -1,6 +1,6 @@
+ //! # t3a-tip — the TSF Text Input Processor (docs/02-tsf-integration.md)
+ //!
+-//! Portable modules (compiled and tested everywhere): `anchor`, `ids`, `keyrouter`, `traymenu`.
++//! Portable modules (compiled and tested everywhere): `anchor`, `ids`, `kanmli`, `keyrouter`, `traymenu`.
+ //! Windows modules (M1): COM class factory, `TextService`, sinks, compositions, edit sessions,
+ //! display attributes, lang-bar mode item, UIElement, registration, `guard` (panic safety).
+ //!
+@@ -8,9 +8,20 @@
+ 
+ pub mod anchor;
+ pub mod ids;
++pub mod kanmli;
+ pub mod keyrouter;
+ pub mod traymenu;
+ 
++// Kanmli: Kanmli's own code shared with the Mac app (the default word list, writing profiles and the
++// helpers they use), compiled here unchanged from the repository's `core/src/`.
++#[doc(hidden)]
++#[path = "../../../../../core/src/learn.rs"]
++pub mod learn;
++#[path = "../../../../../core/src/profile.rs"]
++pub mod profile;
++#[path = "../../../../../core/src/words.rs"]
++pub mod words;
++
+ #[cfg(windows)]
+ mod win;
+ 
+diff --git a/crates/t3a-tip/src/traymenu.rs b/crates/t3a-tip/src/traymenu.rs
+index c5841c3..2111832 100644
+--- a/crates/t3a-tip/src/traymenu.rs
++++ b/crates/t3a-tip/src/traymenu.rs
+@@ -28,15 +28,16 @@ pub const CMD_SHORTCUTS_PAGE: u32 = 50;
+ pub const CMD_SETTINGS: u32 = 51;
+ pub const CMD_HIDE: u32 = 60;
+ 
+-/// `[dialect] profile` values with their menu labels (English, Arabic).
++/// `[dialect] profile` values with their menu labels (English, Arabic). Kanmli: Darija first (the
++/// default, `kanmli::DEFAULT_DIALECT`), standard Arabic second, Automatic last, as on the Mac.
+ pub const DIALECTS: [(&str, &str, &str); 7] = [
+-    ("auto", "Automatic", "تلقائي"),
+-    ("LEV", "Levantine", "شامي"),
++    ("MAG", "Darija (Moroccan)", "الدارجة"),
++    ("MSA", "Standard Arabic", "فصحى"),
+     ("EGY", "Egyptian", "مصري"),
++    ("LEV", "Levantine", "شامي"),
+     ("GLF", "Gulf", "خليجي"),
+     ("IRQ", "Iraqi", "عراقي"),
+-    ("MAG", "Maghrebi", "مغربي"),
+-    ("MSA", "Standard Arabic", "فصحى"),
++    ("auto", "Automatic", "تلقائي"),
+ ];
+ 
+ /// `[style] allah_form` values; the label is the word itself, in both languages.
+@@ -74,7 +75,8 @@ pub struct MenuState<'a> {
+     pub toggle_hint: Option<&'a str>,
+     /// The TIP may write config.toml here (not in AppContainer apps, not on the secure desktop).
+     pub can_write: bool,
+-    /// The Settings app may be started from here (same places).
++    /// The Settings app may be started from here (same places). Kanmli: false also when no Settings
++    /// app is installed; the Settings items are then left out.
+     pub can_open_settings: bool,
+     /// Arabic labels (Windows display language is Arabic).
+     pub arabic_ui: bool,
+@@ -259,22 +261,23 @@ pub fn build(c: &Config, st: &MenuState) -> Vec<Item> {
+         ],
+     });
+     m.push(Item::Separator);
+-    let s = st.can_open_settings;
+-    m.push(entry(
+-        CMD_SHORTCUTS_PAGE,
+-        t("Typing shortcuts…", "اختصارات الكتابة…"),
+-        false,
+-        false,
+-        s,
+-    ));
+-    m.push(entry(
+-        CMD_SETTINGS,
+-        t("Settings…", "الإعدادات…"),
+-        false,
+-        false,
+-        s,
+-    ));
+-    m.push(Item::Separator);
++    if st.can_open_settings {
++        m.push(entry(
++            CMD_SHORTCUTS_PAGE,
++            t("Typing shortcuts…", "اختصارات الكتابة…"),
++            false,
++            false,
++            true,
++        ));
++        m.push(entry(
++            CMD_SETTINGS,
++            t("Settings…", "الإعدادات…"),
++            false,
++            false,
++            true,
++        ));
++        m.push(Item::Separator);
++    }
+     m.push(entry(
+         CMD_HIDE,
+         t("Hide this icon", "إخفاء هذه الأيقونة"),
+@@ -350,20 +353,20 @@ pub fn apply(cmd: u32, c: &mut Config) -> bool {
+ 
+ /// The icon's tooltip: product, current mode, and how to switch.
+ pub fn tooltip(arabic_mode: bool, toggle_hint: Option<&str>, arabic_ui: bool) -> String {
+-    // What a click does comes first, then the key for Latin letters without leaving Type3arabi.
++    // What a click does comes first, then the key for Latin letters without leaving Kanmli.
+     match (arabic_ui, arabic_mode, toggle_hint) {
+         (false, true, Some(k)) => {
+-            format!("Type3arabi · Arabic (ع) · Click: Latin keyboard · {k}: Latin letters")
++            format!("Kanmli · Arabic (ع) · Click: Latin keyboard · {k}: Latin letters")
+         }
+-        (false, true, None) => "Type3arabi · Arabic (ع) · Click: Latin keyboard".into(),
+-        (false, false, Some(k)) => format!("Type3arabi · Latin letters (A) · Click or {k}: Arabic"),
+-        (false, false, None) => "Type3arabi · Latin letters (A) · Click: Arabic".into(),
++        (false, true, None) => "Kanmli · Arabic (ع) · Click: Latin keyboard".into(),
++        (false, false, Some(k)) => format!("Kanmli · Latin letters (A) · Click or {k}: Arabic"),
++        (false, false, None) => "Kanmli · Latin letters (A) · Click: Arabic".into(),
+         (true, true, Some(k)) => {
+-            format!("اكتب عربي · عربي (ع) · نقرة: اللوحة اللاتينية · {k}: حروف لاتينية")
++            format!("كنملي · عربي (ع) · نقرة: اللوحة اللاتينية · {k}: حروف لاتينية")
+         }
+-        (true, true, None) => "اكتب عربي · عربي (ع) · نقرة: اللوحة اللاتينية".into(),
+-        (true, false, Some(k)) => format!("اكتب عربي · حروف لاتينية (A) · نقرة أو {k}: عربي"),
+-        (true, false, None) => "اكتب عربي · حروف لاتينية (A) · نقرة: عربي".into(),
++        (true, true, None) => "كنملي · عربي (ع) · نقرة: اللوحة اللاتينية".into(),
++        (true, false, Some(k)) => format!("كنملي · حروف لاتينية (A) · نقرة أو {k}: عربي"),
++        (true, false, None) => "كنملي · حروف لاتينية (A) · نقرة: عربي".into(),
+     }
+ }
+ 
+@@ -458,7 +461,7 @@ mod tests {
+         let mut c = Config::default();
+         let menu = build(&c, &st(true, false));
+         assert!(checked(&menu, CMD_ARABIC) && !checked(&menu, CMD_LATIN));
+-        assert!(checked(&menu, CMD_DIALECT)); // auto
++        assert!(checked(&menu, CMD_DIALECT + 6)); // auto (upstream's Config::default)
+         assert!(checked(&menu, CMD_ALLAH)); // shadda (default)
+         assert!(checked(&menu, CMD_COMPLETIONS) && !checked(&menu, CMD_EASTERN_NUMERALS));
+ 
+@@ -472,7 +475,7 @@ mod tests {
+         ] {
+             assert!(apply(cmd, &mut c));
+         }
+-        assert_eq!(c.dialect_profile, "LEV");
++        assert_eq!(c.dialect_profile, "MSA");
+         assert_eq!(c.numerals, "eastern");
+         assert_eq!(c.allah_form, "plain");
+         assert_eq!(c.hamza, "relaxed");
+@@ -481,7 +484,7 @@ mod tests {
+         let back = Config::parse(&c.to_toml()).0;
+         assert_eq!(back.to_toml(), c.to_toml());
+         let menu = build(&back, &st(true, false));
+-        assert!(checked(&menu, CMD_DIALECT + 1) && !checked(&menu, CMD_DIALECT));
++        assert!(checked(&menu, CMD_DIALECT + 1) && !checked(&menu, CMD_DIALECT + 6));
+         assert!(checked(&menu, CMD_EASTERN_NUMERALS) && checked(&menu, CMD_ALLAH + 3));
+         // Toggles flip back.
+         apply(CMD_EASTERN_NUMERALS, &mut c);
+@@ -511,6 +514,26 @@ mod tests {
+         assert_eq!(latin_layout(&[ar101, t3a_base]), None); // Arabic only
+     }
+ 
++    /// Kanmli: a fresh install shows Darija checked, first; without a Settings app the Settings items
++    /// are left out.
++    #[test]
++    fn kanmli_darija_first_and_no_settings_items_without_the_app() {
++        let menu = build(&crate::kanmli::config_from(None), &st(true, false));
++        assert!(checked(&menu, CMD_DIALECT));
++        let Some(Item::Entry { text, .. }) = find(&menu, CMD_DIALECT) else {
++            panic!()
++        };
++        assert_eq!(text, "Darija (Moroccan)");
++        let mut no_app = st(true, false);
++        no_app.can_open_settings = false;
++        let menu = build(&crate::kanmli::config_from(None), &no_app);
++        assert!(find(&menu, CMD_SETTINGS).is_none() && find(&menu, CMD_SHORTCUTS_PAGE).is_none());
++        assert!(!matches!(
++            menu.windows(2).find(|w| w[0] == Item::Separator && w[1] == Item::Separator),
++            Some(_)
++        ));
++    }
++
+     #[test]
+     fn hide_turns_the_icon_off() {
+         let mut c = Config::default();
+@@ -558,11 +581,11 @@ mod tests {
+         assert!(!format!("{en:?}").contains("الإعدادات"));
+         assert_eq!(
+             tooltip(false, Some("Ctrl+Space"), false),
+-            "Type3arabi · Latin letters (A) · Click or Ctrl+Space: Arabic"
++            "Kanmli · Latin letters (A) · Click or Ctrl+Space: Arabic"
+         );
+         assert_eq!(
+             tooltip(true, Some("Ctrl+Space"), false),
+-            "Type3arabi · Arabic (ع) · Click: Latin keyboard · Ctrl+Space: Latin letters"
++            "Kanmli · Arabic (ع) · Click: Latin keyboard · Ctrl+Space: Latin letters"
+         );
+         assert_eq!(toggle_hint("ShiftTap").as_deref(), Some("Shift"));
+         assert_eq!(toggle_hint("none"), None);
+diff --git a/crates/t3a-tip/src/win/display.rs b/crates/t3a-tip/src/win/display.rs
+index bc449ef..db50e33 100644
+--- a/crates/t3a-tip/src/win/display.rs
++++ b/crates/t3a-tip/src/win/display.rs
+@@ -30,7 +30,7 @@ fn attribute(guid: &GUID) -> Option<(TF_DISPLAYATTRIBUTE, &'static str)> {
+                 crLine: none,
+                 bAttr: TF_ATTR_INPUT,
+             },
+-            "Type3arabi composing",
++            "Kanmli composing",
+         ))
+     } else if *guid == GUID_ATTR_TASHKEEL {
+         Some((
+@@ -42,7 +42,7 @@ fn attribute(guid: &GUID) -> Option<(TF_DISPLAYATTRIBUTE, &'static str)> {
+                 crLine: none,
+                 bAttr: TF_ATTR_TARGET_CONVERTED,
+             },
+-            "Type3arabi tashkeel",
++            "Kanmli tashkeel",
+         ))
+     } else {
+         None
+diff --git a/crates/t3a-tip/src/win/langbar.rs b/crates/t3a-tip/src/win/langbar.rs
+index 4ff3d68..291f5fc 100644
+--- a/crates/t3a-tip/src/win/langbar.rs
++++ b/crates/t3a-tip/src/win/langbar.rs
+@@ -164,7 +164,7 @@ impl ModeButton_Impl {
+                 arabic_mode: arabic,
+                 toggle_hint: hint.as_deref(),
+                 can_write,
+-                can_open_settings: can_write,
++                can_open_settings: can_write && crate::win::service::settings_app_present(),
+                 arabic_ui: rtl,
+             },
+         );
+@@ -312,7 +312,7 @@ impl ITfLangBarItem_Impl for ModeButton_Impl {
+             for (d, c) in info
+                 .szDescription
+                 .iter_mut()
+-                .zip("Type3arabi".encode_utf16())
++                .zip("Kanmli".encode_utf16())
+             {
+                 *d = c;
+             }
+diff --git a/crates/t3a-tip/src/win/service.rs b/crates/t3a-tip/src/win/service.rs
+index 18a1e61..8c857ab 100644
+--- a/crates/t3a-tip/src/win/service.rs
++++ b/crates/t3a-tip/src/win/service.rs
+@@ -96,27 +96,43 @@ fn engine() -> &'static Engine {
+                 }
+             }
+         }
+-        t3a_paths::log_error("type3arabi.dat missing or invalid; using built-in seed tables");
++        t3a_paths::log_error("type3arabi.dat (the model) missing or invalid; using built-in seed tables");
+         Engine::builtin()
+     })
+ }
+ 
+ static USER_STORE: OnceLock<Option<Arc<UserStore>>> = OnceLock::new();
+ 
+-/// Opened on first use (first keystroke), not at activation (R4).
++/// Opened on first use (first keystroke), not at activation (R4). Kanmli: a writing profile in the
++/// user folder (`base.kanmli`) becomes the base layer.
+ fn user_store() -> Option<Arc<UserStore>> {
+     USER_STORE
+         .get_or_init(|| {
+             let dir = t3a_paths::user_store_dir();
+             let read_only = t3a_paths::is_app_container();
+-            UserStore::open(&dir, read_only)
++            let store = UserStore::open(&dir, read_only)
+                 .or_else(|_| UserStore::open(&dir, true))
+-                .ok()
+-                .map(Arc::new)
++                .ok()?;
++            crate::kanmli::load_base(&store, &dir);
++            Some(Arc::new(store))
+         })
+         .clone()
+ }
+ 
++/// Kanmli: the default word list (`default-words.tsv` in the install folder) under the base, for the
++/// dialect being typed. Built once per dialect change; cheap otherwise.
++fn apply_default_words(store: &UserStore, pi: &t3a_engine::dialect::Posterior) {
++    static WORDS: OnceLock<std::sync::Mutex<crate::kanmli::DefaultWords>> = OnceLock::new();
++    let words = WORDS.get_or_init(|| {
++        let dll = dll::dll_path();
++        let candidates = crate::kanmli::words_candidates(dll.as_deref(), &t3a_paths::install_dir());
++        std::sync::Mutex::new(crate::kanmli::DefaultWords::load(&candidates))
++    });
++    if let Ok(mut w) = words.lock() {
++        w.apply(store, pi);
++    }
++}
++
+ fn with_scorer<R>(f: impl FnOnce(&dyn UserScorer) -> R) -> R {
+     match user_store() {
+         Some(store) => f(store.as_ref()),
+@@ -128,9 +144,10 @@ fn with_scorer<R>(f: impl FnOnce(&dyn UserScorer) -> R) -> R {
+ fn load_config() -> (Config, Option<std::time::SystemTime>) {
+     let path = t3a_paths::config_path();
+     let mtime = std::fs::metadata(&path).and_then(|m| m.modified()).ok();
++    // Kanmli: Darija unless the file chooses another dialect (`kanmli::config_from`).
+     match std::fs::read_to_string(&path) {
+-        Ok(text) => (Config::parse(&text).0, mtime),
+-        Err(_) => (Config::default(), mtime),
++        Ok(text) => (crate::kanmli::config_from(Some(&text)), mtime),
++        Err(_) => (crate::kanmli::config_from(None), mtime),
+     }
+ }
+ 
+@@ -473,7 +490,7 @@ impl TextService {
+     pub fn new() -> windows::core::Result<Self> {
+         let (config, config_mtime) = load_config();
+         let keys = keymap(&config);
+-        let session = Session::new(engine(), config.to_engine_settings());
++        let session = crate::kanmli::session(engine(), &config);
+         add_object();
+         Ok(Self {
+             state: RefCell::new(State {
+@@ -641,7 +658,8 @@ impl ITfTextInputProcessorEx_Impl for TextService_Impl {
+                 s.thread_mgr = Some(tm.clone());
+                 s.client_id = tid;
+                 s.secure_mode = (dwflags & TF_TMAE_SECUREMODE) != 0;
+-                s.settings_allowed = !s.secure_mode && !t3a_paths::is_app_container();
++                s.settings_allowed =
++                    !s.secure_mode && !t3a_paths::is_app_container() && settings_app_present();
+                 s.arabic_mode = true;
+                 Toggle::parse(&s.config.mode_toggle) == Toggle::CtrlSpace
+             };
+@@ -666,7 +684,7 @@ impl ITfTextInputProcessorEx_Impl for TextService_Impl {
+                     key_sink = km.AdviseKeyEventSink(tid, &sink, true).is_ok();
+                     if use_ctrl_space {
+                         let guid = GUID::from_u128(GUID_PRESERVED_TOGGLE);
+-                        let desc = utf16("Type3arabi Arabic/Latin");
++                        let desc = utf16("Kanmli Arabic/Latin");
+                         preserved = km.PreserveKey(tid, &guid, &toggle_key(), &desc).is_ok();
+                     }
+                 }
+@@ -1043,7 +1061,7 @@ impl ITfDisplayAttributeProvider_Impl for TextService_Impl {
+ impl ITfFunction_Impl for TextService_Impl {
+     fn GetDisplayName(&self) -> windows::core::Result<windows::core::BSTR> {
+         guard(Err(E_FAIL.into()), || {
+-            Ok(windows::core::BSTR::from("Type3arabi Settings"))
++            Ok(windows::core::BSTR::from("Kanmli Settings"))
+         })
+     }
+ }
+@@ -1211,20 +1229,28 @@ impl TrayOwner for TextService_Impl {
+     }
+ }
+ 
++/// Kanmli: the Settings app next to this DLL, if one is installed (the preview has none: the tray menu
++/// and config.toml hold the settings).
++fn settings_app() -> Option<std::path::PathBuf> {
++    let dll = dll::dll_path()?;
++    dll.ancestors()
++        .skip(1)
++        .take(2)
++        .map(|d| d.join("Kanmli Settings.exe"))
++        .find(|p| p.is_file())
++}
++
++/// Kanmli: whether the Settings items are shown (tray menu, candidate list header).
++pub(crate) fn settings_app_present() -> bool {
++    static PRESENT: OnceLock<bool> = OnceLock::new();
++    *PRESENT.get_or_init(|| settings_app().is_some())
++}
++
+ /// Start the Settings app installed next to this DLL (`<install>\x64\t3a_tip.dll` →
+ /// `<install>\Type3arabi Settings.exe`), on `page` if given (`--page shortcuts`). Runs in the
+ /// configuring process, never on the key path.
+ fn open_settings_app(page: Option<&str>) -> bool {
+-    let Some(dll) = dll::dll_path() else {
+-        return false;
+-    };
+-    let Some(exe) = dll
+-        .ancestors()
+-        .skip(1)
+-        .take(2)
+-        .map(|d| d.join("Type3arabi Settings.exe"))
+-        .find(|p| p.is_file())
+-    else {
++    let Some(exe) = settings_app() else {
+         return false;
+     };
+     // CreateProcessW, not ShellExecuteW: this runs on the host app's UI thread, and the shell path
+@@ -1853,6 +1879,8 @@ impl TextService_Impl {
+                 s.session.set_context(&refs);
+                 if let Some(store) = user_store() {
+                     store.sync(); // pick up other processes' learning once per word
++                    // Kanmli: the default words of the dialect being typed (in Automatic, the guess).
++                    apply_default_words(&store, &s.session.dialect());
+                 }
+             }
+             with_scorer(|u| {
+@@ -1887,6 +1915,7 @@ impl TextService_Impl {
+             let top = list.items.first().map(|c| c.text.clone());
+             let picked_base = list.items.get(idx).map(|c| c.text.clone());
+             let list_key = list.key.clone();
++            let from_tashkeel_editor = s.tashkeel.is_some();
+             let (text, key, base, trailing_space, learnable) = match s.tashkeel.take() {
+                 Some(ed) => {
+                     let base = picked_base;
+@@ -1916,7 +1945,15 @@ impl TextService_Impl {
+             {
+                 if let Some(store) = user_store() {
+                     if !store.is_read_only() {
+-                        store.record(&key, &base, idx, idx > 0, top.as_deref());
++                        // Kanmli: a plain Space on the first word is a light vote; a pick is a choice.
++                        let _ = crate::kanmli::record_commit(
++                            &store,
++                            &key,
++                            &base,
++                            idx,
++                            from_tashkeel_editor,
++                            top.as_deref(),
++                        );
+                     }
+                 }
+             }
+diff --git a/crates/t3a-ui/src/win/mod.rs b/crates/t3a-ui/src/win/mod.rs
+index e4ee199..4592323 100644
+--- a/crates/t3a-ui/src/win/mod.rs
++++ b/crates/t3a-ui/src/win/mod.rs
+@@ -47,7 +47,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
+ };
+ 
+ static CLASS_REGISTERED: AtomicBool = AtomicBool::new(false);
+-const WINDOW_CLASS: PCWSTR = w!("Type3arabi_CandidateWindow");
++const WINDOW_CLASS: PCWSTR = w!("Kanmli_CandidateWindow");
+ /// Private message of our window class: see `PopupWindow::post_marker`.
+ const WM_T3A_PUMPED: u32 = WM_APP + 0x3A;
+ 
+@@ -179,7 +179,7 @@ impl PopupWindow {
+             let hwnd = CreateWindowExW(
+                 WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+                 WINDOW_CLASS,
+-                w!("Type3arabi Candidates"),
++                w!("Kanmli Candidates"),
+                 WS_POPUP | WS_CLIPSIBLINGS,
+                 0,
+                 0,
+diff --git a/data/seed/overrides.tsv b/data/seed/overrides.tsv
+index e69de29..0c5b3c5 100644
 --- a/data/seed/overrides.tsv
 +++ b/data/seed/overrides.tsv
 @@ -0,0 +1,83 @@

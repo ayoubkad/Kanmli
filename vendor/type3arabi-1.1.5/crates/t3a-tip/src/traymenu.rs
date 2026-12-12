@@ -28,15 +28,16 @@ pub const CMD_SHORTCUTS_PAGE: u32 = 50;
 pub const CMD_SETTINGS: u32 = 51;
 pub const CMD_HIDE: u32 = 60;
 
-/// `[dialect] profile` values with their menu labels (English, Arabic).
+/// `[dialect] profile` values with their menu labels (English, Arabic). Kanmli: Darija first (the
+/// default, `kanmli::DEFAULT_DIALECT`), standard Arabic second, Automatic last, as on the Mac.
 pub const DIALECTS: [(&str, &str, &str); 7] = [
-    ("auto", "Automatic", "تلقائي"),
-    ("LEV", "Levantine", "شامي"),
+    ("MAG", "Darija (Moroccan)", "الدارجة"),
+    ("MSA", "Standard Arabic", "فصحى"),
     ("EGY", "Egyptian", "مصري"),
+    ("LEV", "Levantine", "شامي"),
     ("GLF", "Gulf", "خليجي"),
     ("IRQ", "Iraqi", "عراقي"),
-    ("MAG", "Maghrebi", "مغربي"),
-    ("MSA", "Standard Arabic", "فصحى"),
+    ("auto", "Automatic", "تلقائي"),
 ];
 
 /// `[style] allah_form` values; the label is the word itself, in both languages.
@@ -74,7 +75,8 @@ pub struct MenuState<'a> {
     pub toggle_hint: Option<&'a str>,
     /// The TIP may write config.toml here (not in AppContainer apps, not on the secure desktop).
     pub can_write: bool,
-    /// The Settings app may be started from here (same places).
+    /// The Settings app may be started from here (same places). Kanmli: false also when no Settings
+    /// app is installed; the Settings items are then left out.
     pub can_open_settings: bool,
     /// Arabic labels (Windows display language is Arabic).
     pub arabic_ui: bool,
@@ -259,22 +261,23 @@ pub fn build(c: &Config, st: &MenuState) -> Vec<Item> {
         ],
     });
     m.push(Item::Separator);
-    let s = st.can_open_settings;
-    m.push(entry(
-        CMD_SHORTCUTS_PAGE,
-        t("Typing shortcuts…", "اختصارات الكتابة…"),
-        false,
-        false,
-        s,
-    ));
-    m.push(entry(
-        CMD_SETTINGS,
-        t("Settings…", "الإعدادات…"),
-        false,
-        false,
-        s,
-    ));
-    m.push(Item::Separator);
+    if st.can_open_settings {
+        m.push(entry(
+            CMD_SHORTCUTS_PAGE,
+            t("Typing shortcuts…", "اختصارات الكتابة…"),
+            false,
+            false,
+            true,
+        ));
+        m.push(entry(
+            CMD_SETTINGS,
+            t("Settings…", "الإعدادات…"),
+            false,
+            false,
+            true,
+        ));
+        m.push(Item::Separator);
+    }
     m.push(entry(
         CMD_HIDE,
         t("Hide this icon", "إخفاء هذه الأيقونة"),
@@ -350,20 +353,20 @@ pub fn apply(cmd: u32, c: &mut Config) -> bool {
 
 /// The icon's tooltip: product, current mode, and how to switch.
 pub fn tooltip(arabic_mode: bool, toggle_hint: Option<&str>, arabic_ui: bool) -> String {
-    // What a click does comes first, then the key for Latin letters without leaving Type3arabi.
+    // What a click does comes first, then the key for Latin letters without leaving Kanmli.
     match (arabic_ui, arabic_mode, toggle_hint) {
         (false, true, Some(k)) => {
-            format!("Type3arabi · Arabic (ع) · Click: Latin keyboard · {k}: Latin letters")
+            format!("Kanmli · Arabic (ع) · Click: Latin keyboard · {k}: Latin letters")
         }
-        (false, true, None) => "Type3arabi · Arabic (ع) · Click: Latin keyboard".into(),
-        (false, false, Some(k)) => format!("Type3arabi · Latin letters (A) · Click or {k}: Arabic"),
-        (false, false, None) => "Type3arabi · Latin letters (A) · Click: Arabic".into(),
+        (false, true, None) => "Kanmli · Arabic (ع) · Click: Latin keyboard".into(),
+        (false, false, Some(k)) => format!("Kanmli · Latin letters (A) · Click or {k}: Arabic"),
+        (false, false, None) => "Kanmli · Latin letters (A) · Click: Arabic".into(),
         (true, true, Some(k)) => {
-            format!("اكتب عربي · عربي (ع) · نقرة: اللوحة اللاتينية · {k}: حروف لاتينية")
+            format!("كنملي · عربي (ع) · نقرة: اللوحة اللاتينية · {k}: حروف لاتينية")
         }
-        (true, true, None) => "اكتب عربي · عربي (ع) · نقرة: اللوحة اللاتينية".into(),
-        (true, false, Some(k)) => format!("اكتب عربي · حروف لاتينية (A) · نقرة أو {k}: عربي"),
-        (true, false, None) => "اكتب عربي · حروف لاتينية (A) · نقرة: عربي".into(),
+        (true, true, None) => "كنملي · عربي (ع) · نقرة: اللوحة اللاتينية".into(),
+        (true, false, Some(k)) => format!("كنملي · حروف لاتينية (A) · نقرة أو {k}: عربي"),
+        (true, false, None) => "كنملي · حروف لاتينية (A) · نقرة: عربي".into(),
     }
 }
 
@@ -458,7 +461,7 @@ mod tests {
         let mut c = Config::default();
         let menu = build(&c, &st(true, false));
         assert!(checked(&menu, CMD_ARABIC) && !checked(&menu, CMD_LATIN));
-        assert!(checked(&menu, CMD_DIALECT)); // auto
+        assert!(checked(&menu, CMD_DIALECT + 6)); // auto (upstream's Config::default)
         assert!(checked(&menu, CMD_ALLAH)); // shadda (default)
         assert!(checked(&menu, CMD_COMPLETIONS) && !checked(&menu, CMD_EASTERN_NUMERALS));
 
@@ -472,7 +475,7 @@ mod tests {
         ] {
             assert!(apply(cmd, &mut c));
         }
-        assert_eq!(c.dialect_profile, "LEV");
+        assert_eq!(c.dialect_profile, "MSA");
         assert_eq!(c.numerals, "eastern");
         assert_eq!(c.allah_form, "plain");
         assert_eq!(c.hamza, "relaxed");
@@ -481,7 +484,7 @@ mod tests {
         let back = Config::parse(&c.to_toml()).0;
         assert_eq!(back.to_toml(), c.to_toml());
         let menu = build(&back, &st(true, false));
-        assert!(checked(&menu, CMD_DIALECT + 1) && !checked(&menu, CMD_DIALECT));
+        assert!(checked(&menu, CMD_DIALECT + 1) && !checked(&menu, CMD_DIALECT + 6));
         assert!(checked(&menu, CMD_EASTERN_NUMERALS) && checked(&menu, CMD_ALLAH + 3));
         // Toggles flip back.
         apply(CMD_EASTERN_NUMERALS, &mut c);
@@ -509,6 +512,26 @@ mod tests {
         assert_eq!(latin_layout(&[fr, uk]), Some(uk)); // any English
         assert_eq!(latin_layout(&[ar101, fr]), Some(fr)); // else the first Latin one
         assert_eq!(latin_layout(&[ar101, t3a_base]), None); // Arabic only
+    }
+
+    /// Kanmli: a fresh install shows Darija checked, first; without a Settings app the Settings items
+    /// are left out.
+    #[test]
+    fn kanmli_darija_first_and_no_settings_items_without_the_app() {
+        let menu = build(&crate::kanmli::config_from(None), &st(true, false));
+        assert!(checked(&menu, CMD_DIALECT));
+        let Some(Item::Entry { text, .. }) = find(&menu, CMD_DIALECT) else {
+            panic!()
+        };
+        assert_eq!(text, "Darija (Moroccan)");
+        let mut no_app = st(true, false);
+        no_app.can_open_settings = false;
+        let menu = build(&crate::kanmli::config_from(None), &no_app);
+        assert!(find(&menu, CMD_SETTINGS).is_none() && find(&menu, CMD_SHORTCUTS_PAGE).is_none());
+        assert!(!matches!(
+            menu.windows(2).find(|w| w[0] == Item::Separator && w[1] == Item::Separator),
+            Some(_)
+        ));
     }
 
     #[test]
@@ -558,11 +581,11 @@ mod tests {
         assert!(!format!("{en:?}").contains("الإعدادات"));
         assert_eq!(
             tooltip(false, Some("Ctrl+Space"), false),
-            "Type3arabi · Latin letters (A) · Click or Ctrl+Space: Arabic"
+            "Kanmli · Latin letters (A) · Click or Ctrl+Space: Arabic"
         );
         assert_eq!(
             tooltip(true, Some("Ctrl+Space"), false),
-            "Type3arabi · Arabic (ع) · Click: Latin keyboard · Ctrl+Space: Latin letters"
+            "Kanmli · Arabic (ع) · Click: Latin keyboard · Ctrl+Space: Latin letters"
         );
         assert_eq!(toggle_hint("ShiftTap").as_deref(), Some("Shift"));
         assert_eq!(toggle_hint("none"), None);

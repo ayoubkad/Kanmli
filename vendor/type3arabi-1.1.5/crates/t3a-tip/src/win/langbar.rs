@@ -164,7 +164,7 @@ impl ModeButton_Impl {
                 arabic_mode: arabic,
                 toggle_hint: hint.as_deref(),
                 can_write,
-                can_open_settings: can_write,
+                can_open_settings: can_write && crate::win::service::settings_app_present(),
                 arabic_ui: rtl,
             },
         );
@@ -312,7 +312,7 @@ impl ITfLangBarItem_Impl for ModeButton_Impl {
             for (d, c) in info
                 .szDescription
                 .iter_mut()
-                .zip("Type3arabi".encode_utf16())
+                .zip("Kanmli".encode_utf16())
             {
                 *d = c;
             }

@@ -48,6 +48,8 @@ def mode_icon(text: str, font_file: str, size: int, box: float) -> Image.Image:
 
 
 def brand_icon(size: int) -> Image.Image:
+    """Kanmli's mark: a Latin "a" and an Arabic "ع" side by side, black in a white box (the Mac menu
+    icon's design). Upstream's own mark is not used."""
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     big = size * SS
     box = Image.new("L", (big, big), 0)
@@ -58,7 +60,21 @@ def brand_icon(size: int) -> Image.Image:
     white = Image.new("RGBA", (size, size), (255, 255, 255, 255))
     white.putalpha(box)
     img = Image.alpha_composite(img, white)
-    g = glyph_mask("t3", "manrope-latin-800-normal.woff2", size, 0.62)
+    g = Image.new("L", (size * SS, size * SS), 0)
+    draw = ImageDraw.Draw(g)
+    for text, font_file, cx, height in (
+        ("a", "manrope-latin-800-normal.woff2", 0.28, 0.40),
+        ("ع", "kufam-arabic-700-normal.woff2", 0.72, 0.50),
+    ):
+        # Fit the glyph's height to `height` of the icon, centred on `cx`, at its own proportions.
+        font = ImageFont.truetype(str(FONTS / font_file), size * SS)
+        l, t, r, b = font.getbbox(text)
+        font = ImageFont.truetype(str(FONTS / font_file), max(1, int(size * SS * height * size * SS / (b - t))))
+        l, t, r, b = font.getbbox(text)
+        x = cx * size * SS - (r - l) / 2 - l
+        y = (size * SS - (b - t)) / 2 - t
+        draw.text((x, y), text, font=font, fill=255)
+    g = g.resize((size, size), Image.LANCZOS)
     black = Image.new("RGBA", (size, size), (0, 0, 0, 255))
     black.putalpha(g)
     return Image.alpha_composite(img, black)

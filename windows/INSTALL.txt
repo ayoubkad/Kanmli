@@ -1,0 +1,56 @@
+Kanmli for Windows - PREVIEW
+Type Arabic in Latin letters (Arabizi) and get Arabic script, offline. Moroccan Darija first.
+
+READ THIS FIRST
+This is a preview. It was built and tested only by automated checks on GitHub's Windows machines.
+Nobody has typed with it on a real Windows PC yet. It is not signed, so Windows will warn you.
+If you try it, please say what worked and what did not:
+https://github.com/marouane53/Kanmli/issues
+
+For Windows 10 or 11 on Intel or AMD processors (64-bit). Not for Windows on ARM.
+
+INSTALL
+1. Right-click the downloaded zip > Properties. If there is an "Unblock" box at the bottom, tick it
+   and click OK. (This tells Windows you trust the file; without it, every file you extract keeps
+   the "downloaded from the internet" mark, and Windows warns about each script.)
+2. Right-click the zip > Extract All. You get a folder named Kanmli.
+3. In that folder, double-click "Install Kanmli.cmd".
+   - Kanmli is not signed. If Windows shows a security warning ("The publisher could not be
+     verified"), click Run. If it shows "Windows protected your PC", click "More info", then
+     "Run anyway".
+   - Windows then asks whether to allow changes to your device: click Yes. This copies Kanmli to
+     C:\Program Files\Kanmli and registers the keyboard.
+   - The script then adds Kanmli to your Arabic (Saudi Arabia) keyboards. If Arabic was not in your
+     languages, it adds it, with Kanmli as its only keyboard.
+4. Switch to Kanmli with Win+Space (or the language button on the taskbar):
+   "Arabic (Saudi Arabia) - Kanmli". Apps that were open before may need a restart.
+
+Smart App Control (Windows 11: Windows Security > App & browser control) blocks unsigned scripts and
+DLLs downloaded from the internet. If it is on, Windows may refuse to run the installer, or Kanmli
+may not load. This has not been tested.
+
+If Kanmli is not in the list: Settings > Time & language > Language & region > Arabic (Saudi Arabia)
+> Language options > Add a keyboard > Kanmli.
+
+TYPING
+Type a word in Latin letters (salam, kifach, 9alb) and press Space for the first suggestion.
+Up and Down arrows choose another; Enter inserts it without a space; Esc keeps the Latin.
+Ctrl+Space switches between Arabic and Latin letters. The input indicator in the taskbar (the
+letter next to the clock) has a menu: Dialect (Darija, the default; Standard Arabic; Egyptian;
+Levantine; Gulf; Iraqi; Automatic), learning on or off, and a few typing options.
+Only Darija and Standard Arabic are tuned by Kanmli.
+
+UNINSTALL
+Double-click "Uninstall Kanmli.cmd" (Windows asks for permission). It removes Kanmli from your
+keyboards and deletes C:\Program Files\Kanmli. Files still used by open apps are deleted at the
+next restart. What Kanmli learned from you stays in %LOCALAPPDATA%\Kanmli; delete that folder to
+remove it. You can also remove the keyboard in Settings > Time & language > Language & region.
+
+PRIVACY
+Kanmli has no network code: nothing you type leaves your PC. What it learns (the words you pick and
+the words you turn down) is kept in %LOCALAPPDATA%\Kanmli\user.
+
+LICENCES
+See the Licenses folder. The software is Apache-2.0, built on the Type3arabi engine (Apache-2.0,
+changed by Kanmli). The language model type3arabi.dat is Type3arabi's, CC BY-NC-SA 4.0:
+personal, non-commercial use only.

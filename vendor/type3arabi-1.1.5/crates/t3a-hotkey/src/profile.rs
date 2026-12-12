@@ -32,7 +32,7 @@ use windows::Win32::UI::TextServices::{
 /// ar-SA, the one language Type3arabi registers under (ADR-0009).
 const LANG: &str = "ar-SA";
 const TIP: &str =
-    "0401:{8A4B9277-1E2E-45E0-92A2-83FED833D8BF}{90D49398-54D3-4F08-9C15-0B38D0820A87}";
+    "0401:{D0B0765D-B266-4F5C-BB23-2001E49483F7}{CDCE6BAA-CBE0-48A1-8E87-D977552F1E39}";
 const ILOT_UNINSTALL: u32 = 0x1;
 
 /// `input.dll!InstallLayoutOrTip` (no import library ships with the SDK: resolved at runtime).

@@ -20,7 +20,7 @@ fn main() {
     let exe = std::env::current_exe().unwrap_or_default();
     if exe
         .file_name()
-        .is_some_and(|n| n == "Type3arabi Settings.exe")
+        .is_some_and(|n| n == "Kanmli Settings.exe")
     {
         if let Some(dir) = std::env::var_os("LOCALAPPDATA") {
             let args: Vec<String> = std::env::args().skip(1).collect();
@@ -185,7 +185,7 @@ mod harness {
 
     /// File the stand-in Settings app writes when it is started.
     pub fn settings_marker(local_app_data: &std::path::Path) -> std::path::PathBuf {
-        local_app_data.join("Type3arabi").join("settings-opened")
+        local_app_data.join("Kanmli").join("settings-opened")
     }
 
     /// Our own popup: another process (e.g. an app using the installed Type3arabi) may have a
@@ -198,7 +198,7 @@ mod harness {
                 let h = FindWindowExW(
                     None,
                     after,
-                    w!("Type3arabi_CandidateWindow"),
+                    w!("Kanmli_CandidateWindow"),
                     PCWSTR::null(),
                 )
                 .ok()?;
@@ -518,7 +518,7 @@ mod harness {
         if tray_button(tm).is_some() {
             return Err("button still there after Hide".into());
         }
-        let cfg = local.join("Type3arabi").join("config.toml");
+        let cfg = local.join("Kanmli").join("config.toml");
         let text = std::fs::read_to_string(&cfg).map_err(|e| format!("config: {e}"))?;
         if !text.contains("tray_icon = false") {
             return Err("Hide did not write tray_icon = false".into());
@@ -751,6 +751,59 @@ mod harness {
             .unwrap_or_default()
     }
 
+    /// Kanmli: switch the sandbox's config.toml to a fresh install's (Darija; learning off so no word
+    /// depends on another), then type every word of the Darija list followed by Space, each in a
+    /// fresh focus (no previous-word context), and compare the inserted word with Kanmli for Mac's
+    /// first choice (`eval/expected/darija-182.darija.tsv`), harakat ignored as in the accuracy lists.
+    /// Returns the number of failures (0 or 1).
+    fn kanmli_darija(sink: &ITfKeyEventSink, ctx: &ITfContext, edit: HWND) -> usize {
+        let local = std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default());
+        let mut config = t3a_tip::kanmli::config_from(None);
+        config.learning_enabled = false;
+        if std::fs::write(local.join("Kanmli").join("config.toml"), config.to_toml()).is_err() {
+            println!("FAIL: Darija: could not write config.toml");
+            return 1;
+        }
+        let list = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../../eval/expected/darija-182.darija.tsv");
+        let Ok(golden) = std::fs::read_to_string(&list) else {
+            println!("FAIL: Darija: {} not found", list.display());
+            return 1;
+        };
+        let strip = t3a_engine::arabic::strip_marks;
+        let (mut n, mut differ) = (0, Vec::new());
+        for line in golden.lines().filter(|l| !l.is_empty() && !l.starts_with('#')) {
+            let (latin, want) = line.split_once('\t').unwrap_or((line, ""));
+            unsafe {
+                let _ = SetWindowTextW(edit, w!(""));
+            }
+            pump();
+            let keys = format!("{FOCUS_AWAY}{latin} ");
+            let ok = type_keys(sink, ctx, &keys);
+            let (esc_w, esc_l) = key(0x1B);
+            let _ = unsafe { sink.OnKeyDown(ctx, esc_w, esc_l) };
+            pump();
+            let got = text(edit);
+            n += 1;
+            if !ok || strip(got.trim_end()) != strip(want) || !got.ends_with(' ') {
+                differ.push(format!("{latin}: {got:?} (Mac: {want})"));
+            }
+        }
+        if differ.is_empty() {
+            println!("PASS Darija through the keyboard: {n} of {n} words as Kanmli for Mac");
+            0
+        } else {
+            println!(
+                "FAIL Darija through the keyboard: {} of {n} words differ from Kanmli for Mac:",
+                differ.len()
+            );
+            for d in differ.iter().take(20) {
+                println!("  {d}");
+            }
+            1
+        }
+    }
+
     unsafe extern "system" fn on_exception(
         info: *mut windows::Win32::System::Diagnostics::Debug::EXCEPTION_POINTERS,
     ) -> i32 {
@@ -771,30 +824,36 @@ mod harness {
     pub fn run() -> i32 {
         // Use this checkout's data build: the TIP looks for type3arabi.dat next to its module (here,
         // this exe) before the installed copy.
-        let repo_dat =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/type3arabi.dat");
+        // Kanmli: the release model fetched into the repository's models/ (scripts/fetch-model.sh).
+        let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let repo_dat = [
+            manifest.join("../../../../models/type3arabi.dat"),
+            manifest.join("../../target/type3arabi.dat"),
+        ]
+        .into_iter()
+        .find(|p| p.exists());
         if let Some(dir) = std::env::current_exe()
             .ok()
             .and_then(|p| p.parent().map(|d| d.to_path_buf()))
         {
-            if repo_dat.exists() {
+            if let Some(repo_dat) = repo_dat {
                 let _ = std::fs::copy(&repo_dat, dir.join("type3arabi.dat"));
             }
         }
         // Never touch the real user's learning store: point %LOCALAPPDATA% at a fresh temp dir.
         let sandbox = std::env::temp_dir().join(format!("t3a-harness-{}", std::process::id()));
-        let _ = std::fs::create_dir_all(sandbox.join("Type3arabi"));
+        let _ = std::fs::create_dir_all(sandbox.join("Kanmli"));
         // Learning off: scenarios must not depend on each other's commits (sticky choices).
         let _ = std::fs::write(
-            sandbox.join("Type3arabi").join("config.toml"),
+            sandbox.join("Kanmli").join("config.toml"),
             HARNESS_CONFIG,
         );
         std::env::set_var("LOCALAPPDATA", &sandbox);
         // Never switch the signed-in user's real Arabic/Latin mode (a per-process shared-mode compartment).
         std::env::set_var("T3A_MODE_ISOLATE", "1");
-        // The TIP starts "Type3arabi Settings.exe" found next to its module (here, this exe).
+        // The TIP starts "Kanmli Settings.exe" found next to its module (here, this exe).
         let stand_in = std::env::current_exe()
-            .map(|p| p.with_file_name("Type3arabi Settings.exe"))
+            .map(|p| p.with_file_name("Kanmli Settings.exe"))
             .unwrap_or_default();
         let _ = std::fs::copy(std::env::current_exe().unwrap_or_default(), &stand_in);
         let code = run_in_sandbox();
@@ -917,7 +976,7 @@ mod harness {
                 .cast::<windows::Win32::UI::TextServices::ITfFnConfigure>()
                 .and_then(|f| f.GetDisplayName())
             {
-                Ok(name) if name == "Type3arabi Settings" => {}
+                Ok(name) if name == "Kanmli Settings" => {}
                 other => {
                     println!("FAIL: ITfFnConfigure: {other:?}");
                     return 4;
@@ -1093,6 +1152,9 @@ mod harness {
                     failures += 1;
                 }
             }
+
+            // Kanmli: Darija through the real key path, as a fresh install types it.
+            failures += kanmli_darija(&sink, &ctx, edit);
 
             if let Err(e) = check_shared_mode(&tm) {
                 println!("FAIL: shared mode: {e}");

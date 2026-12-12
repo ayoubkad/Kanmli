@@ -5,9 +5,11 @@
 Source tree of [Type3arabi](https://github.com/ArabSeven/type3arabi) v1.1.5 (tag `v1.1.5`),
 copied on 2026-12-10 from the release source archive without its `target/` build folder.
 Code licence: Apache-2.0 (`type3arabi-1.1.5/LICENSE`, `NOTICE.md`, `COPYRIGHT.md`).
-Only `crates/t3a-engine` and `crates/t3a-data` are built for Kanmli on macOS (`crates/t3a-cli` is
-upstream's command-line tool, handy for comparing with the unmodified engine). The Windows crates
-(`t3a-tip`, `t3a-ui`, `t3a-hotkey`, `t3a-paths`) are kept for a Windows build of Kanmli.
+`crates/t3a-engine` and `crates/t3a-data` are built for Kanmli on macOS (`crates/t3a-cli` is upstream's
+command-line tool, handy for comparing with the unmodified engine). On Windows, `crates/t3a-tip` (the
+keyboard, with `t3a-ui` and `t3a-paths`) is Kanmli's Windows preview (item 8). Upstream's hotkey
+companion (`t3a-hotkey`) and Settings app (`apps/settings`) still carry upstream's name and are not
+shipped; the CI only uses the hotkey crate's profile listing in a test program.
 The other files (upstream's documentation, website, installer and data tools) are kept as released.
 This copy is the source of truth for Kanmli: it does not follow upstream automatically.
 
@@ -29,9 +31,9 @@ Non-commercial use only: Kanmli with this model may not be sold.
 
 ## Kanmli's changes to the vendored engine
 
-All changes are in one patch, `patches/kanmli-engine.patch` (a unified diff against the unmodified
-1.1.5 tree, `a/` = upstream, `b/` = this folder). Apply it to a fresh upstream copy with
-`patch -p1 < ../patches/kanmli-engine.patch` from inside the upstream tree. Upstream's own engine tests
+All changes are in one patch, `patches/kanmli-engine.patch` (a git-format diff against the unmodified
+1.1.5 tree, `a/` = upstream, `b/` = this folder; it includes one binary file, the brand icon). Apply it
+to a fresh upstream copy with `git apply ../patches/kanmli-engine.patch` from inside the upstream tree. Upstream's own engine tests
 still pass (`cargo test -p t3a-engine -p t3a-data` in `type3arabi-1.1.5`: 94 passed, including 2 new for
 `align.rs` and 2 for the learned layers). Measurements for each step: `../results/accuracy.md`.
 
@@ -98,3 +100,24 @@ still pass (`cargo test -p t3a-engine -p t3a-data` in `type3arabi-1.1.5`: 94 pas
    above rejected it. With two layers this is exactly item 6. Kept in memory only, like the base. Read access for profiles: `is_empty`, `has_choice`, `has_explicit`, `negative_count`,
    `choices_by_key`, `negatives`, `weak_votes`. (Upstream declares `user_half_life_days = 90` in
    `params.rs` but no code applies it: nothing learned decays, personal or base.)
+8. **The Windows keyboard as Kanmli's Windows preview** (`crates/t3a-tip`, `t3a-ui`, `t3a-paths`; CI in
+   `../.github/workflows/ci.yml`, packaging and install scripts in `../windows/`).
+   - Identity: new CLSID, profile, display-attribute, compartment, preserved-key and upgrade GUIDs
+     (`ids.rs`; a test checks none is upstream's), profile description "Kanmli", re-inject tag "KNML",
+     folders `%ProgramFiles%\Kanmli` and `%LOCALAPPDATA%\Kanmli`, compaction mutex, window classes,
+     tooltip and labels, version info (Kanmli's version from `../app/Info.plist`, file `Kanmli.dll`),
+     and Kanmli's brand icon (`res/make_icons.py`: "a ع"; upstream's "t3" mark is not used).
+   - Behaviour (`src/kanmli.rs`, portable and tested on every OS; wired into `win/service.rs`): Darija by
+     default unless config.toml sets a dialect; the dialect menu in Kanmli's order (Darija first,
+     Automatic last); the default word list from the install folder as the lowest learned layer, for the
+     dialect being typed; a writing profile at `%LOCALAPPDATA%\Kanmli\user\base.kanmli` as the base;
+     Kanmli's learning rule (a plain Space, Enter or punctuation on the first word is a weak vote, any
+     other commit a confirmed choice with the first word rejected) instead of upstream's CHOOSE on every
+     commit. The Settings items are left out when no Settings app is installed.
+   - Kanmli's own `core/src/words.rs`, `profile.rs` and `learn.rs` are compiled into `t3a-tip` unchanged
+     (`#[path]` in `src/lib.rs`), so the Mac app and the Windows keyboard read the same files the same
+     way.
+   - Tests: `kanmli.rs` (Darija default, learning rule, layers, and the same first choice as the Mac
+     build for every word of the three tuned lists, from `../eval/expected/`); the TSF harness
+     (`examples/tsf_harness.rs`) adds the 182 Darija words typed through the keyboard; `t3a-hotkey`'s
+     `examples/tsf_profiles.rs` prints what TSF lists for Arabic (Saudi Arabia).

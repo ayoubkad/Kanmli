@@ -361,7 +361,7 @@ mod harness {
                 let h = FindWindowExW(
                     None,
                     after,
-                    w!("Type3arabi_CandidateWindow"),
+                    w!("Kanmli_CandidateWindow"),
                     PCWSTR::null(),
                 )
                 .ok()?;
@@ -411,7 +411,7 @@ mod harness {
     // -----------------------------------------------------------------------------------------
     // This build's DLL behind the registered profile (per-user COM entry for milliseconds)
 
-    const TIP_KEY: &str = "Software\\Classes\\CLSID\\{8A4B9277-1E2E-45E0-92A2-83FED833D8BF}";
+    const TIP_KEY: &str = "Software\\Classes\\CLSID\\{D0B0765D-B266-4F5C-BB23-2001E49483F7}";
     const OWNER_MARK: &str = "T3aImm32Harness";
 
     fn wide(s: &str) -> Vec<u16> {
@@ -541,7 +541,7 @@ mod harness {
     pub fn run() -> i32 {
         let installed = std::env::var_os("T3A_INSTALLED").is_some();
         let sandbox = std::env::temp_dir().join(format!("t3a-imm32-{}", std::process::id()));
-        let _ = std::fs::create_dir_all(sandbox.join("Type3arabi"));
+        let _ = std::fs::create_dir_all(sandbox.join("Kanmli"));
         let mut dll = None;
         if !installed {
             // This build's DLL + the repo's data next to it (the TIP reads type3arabi.dat beside itself).
@@ -559,14 +559,20 @@ mod harness {
                 println!("FAIL: could not copy {}", built.display());
                 return 2;
             }
-            let repo_dat =
-                Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/type3arabi.dat");
-            if repo_dat.exists() {
+            // Kanmli: the release model in the repository's models/ (scripts/fetch-model.sh) first.
+            let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+            if let Some(repo_dat) = [
+                manifest.join("../../../../models/type3arabi.dat"),
+                manifest.join("../../target/type3arabi.dat"),
+            ]
+            .into_iter()
+            .find(|p| p.exists())
+            {
                 let _ = std::fs::copy(&repo_dat, sandbox.join("type3arabi.dat"));
             }
             // Learning off, fixed dialect, never the user's own store (as tsf_harness).
             let _ = std::fs::write(
-                sandbox.join("Type3arabi").join("config.toml"),
+                sandbox.join("Kanmli").join("config.toml"),
                 "[learning]\nenabled = false\n\n[dialect]\nprofile = \"LEV\"\n",
             );
             std::env::set_var("LOCALAPPDATA", &sandbox);
@@ -659,7 +665,7 @@ mod harness {
             let activated = activate();
             drop(over); // the per-user entry lives only until this build is loaded
             if let Err(e) = activated {
-                println!("SKIP: the Type3arabi profile is not registered on this PC ({e})");
+                println!("SKIP: the Kanmli profile is not registered on this PC ({e})");
                 return 4;
             }
             let loaded = loaded_tip();

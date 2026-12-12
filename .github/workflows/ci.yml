@@ -1,0 +1,144 @@
+# Kanmli CI: the Windows keyboard (built, tested and packaged on a GitHub Windows runner) and the Mac
+# app (built and tested on a macOS runner). No secrets; read-only token; actions pinned to commits.
+name: ci
+
+on:
+  push:
+    branches: [main, windows]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_TERM_PROGRESS_WHEN: never
+  # scripts/fetch-model.sh checks this hash.
+  MODEL_SHA256: ee62d19aba4c64818ff0bbabcc7d2db9a3abcd8bb629da4fba5982de8a47a9bb
+
+jobs:
+  windows:
+    name: Windows keyboard (preview)
+    runs-on: windows-2025
+    timeout-minutes: 75
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}\build\windows-target
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Cache (Cargo downloads, build, model)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            build/windows-target
+            models/type3arabi.dat
+          key: windows-${{ hashFiles('vendor/type3arabi-1.1.5/Cargo.lock', 'vendor/type3arabi-1.1.5/rust-toolchain.toml') }}-${{ env.MODEL_SHA256 }}
+          restore-keys: windows-
+
+      - name: Rust (vendor/type3arabi-1.1.5/rust-toolchain.toml) and the 32-bit target
+        working-directory: vendor/type3arabi-1.1.5
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal
+          rustup target add --toolchain 1.95.0 x86_64-pc-windows-msvc i686-pc-windows-msvc
+          rustc --version
+
+      - name: Language model (scripts/fetch-model.sh)
+        shell: bash
+        run: scripts/fetch-model.sh
+
+      - name: Engine and keyboard tests (cargo test --workspace)
+        working-directory: vendor/type3arabi-1.1.5
+        run: cargo test --workspace --locked
+
+      - name: Build the keyboard (64-bit and 32-bit) and the test programs
+        working-directory: vendor/type3arabi-1.1.5
+        shell: pwsh
+        run: |
+          cargo build -p t3a-tip --release --locked --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { exit 1 }
+          cargo build -p t3a-tip --release --locked --target i686-pc-windows-msvc
+          if ($LASTEXITCODE) { exit 1 }
+          cargo build -p t3a-tip --release --locked --target x86_64-pc-windows-msvc --example tsf_harness --example imm32_harness
+          if ($LASTEXITCODE) { exit 1 }
+          cargo build -p t3a-hotkey --release --locked --target x86_64-pc-windows-msvc --example tsf_profiles
+          if ($LASTEXITCODE) { exit 1 }
+          Get-ChildItem "$env:CARGO_TARGET_DIR\*\release\t3a_tip.dll" | ForEach-Object { "{0}: {1:N2} MB" -f $_.FullName, ($_.Length / 1MB) }
+
+      - name: Package the preview zip
+        shell: pwsh
+        run: ./windows/package.ps1 -Target "$env:CARGO_TARGET_DIR" -Out dist
+
+      - name: Upload the preview zip
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Kanmli-windows-preview
+          path: dist/Kanmli-*-windows-preview.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Install from the zip, check what Windows registered, uninstall
+        shell: powershell
+        run: |
+          $zip = (Get-ChildItem dist -Filter 'Kanmli-*-windows-preview.zip' | Select-Object -First 1).FullName
+          $ex = "$env:CARGO_TARGET_DIR\x86_64-pc-windows-msvc\release\examples"
+          ./windows/test-install.ps1 -Zip $zip -Profiles "$ex\tsf_profiles.exe" -Imm32 "$ex\imm32_harness.exe"
+
+      - name: The keyboard in a real TSF text field (tsf_harness, Darija words as on the Mac)
+        timeout-minutes: 15
+        shell: pwsh
+        run: |
+          & "$env:CARGO_TARGET_DIR\x86_64-pc-windows-msvc\release\examples\tsf_harness.exe"
+          if ($LASTEXITCODE) { throw "tsf_harness exit code $LASTEXITCODE" }
+
+  macos:
+    name: Mac app
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Cache (Cargo downloads, Rust build, model)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            build/rust
+            models/type3arabi.dat
+          key: macos-${{ hashFiles('core/Cargo.lock', 'core/rust-toolchain.toml', 'vendor/type3arabi-1.1.5/Cargo.lock') }}-${{ env.MODEL_SHA256 }}
+          restore-keys: macos-
+
+      - name: Rust (core/rust-toolchain.toml)
+        working-directory: core
+        run: |
+          rustup toolchain install "$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)" --profile minimal
+          rustc --version
+
+      - name: Language model (scripts/fetch-model.sh)
+        run: scripts/fetch-model.sh
+
+      - name: All Mac tests (scripts/test.sh)
+        run: scripts/test.sh
+
+      - name: The Windows keyboard's expected first choices are this Mac build's
+        run: |
+          for pair in darija-182:darija darija-dev-60:darija standard-arabic-59:standard; do
+            l=${pair%%:*}; d=${pair##*:}
+            build/rust/release/kanmli-eval "eval/lists/$l.tsv" --dialect "$d" --first --model models/type3arabi.dat \
+              | diff <(grep -v '^#' "eval/expected/$l.$d.tsv") - || { echo "eval/expected/$l.$d.tsv is out of date"; exit 1; }
+          done
+          echo "eval/expected matches the Mac build"
+
+      - name: Accuracy (scripts/eval.sh)
+        run: scripts/eval.sh

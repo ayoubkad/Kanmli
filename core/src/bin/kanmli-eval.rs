@@ -8,7 +8,9 @@
 //! header line (`latin` or `arabizi` first) are skipped. `--rows CODE` keeps the rows whose third column
 //! names that dialect (upstream's `data/eval` lists). A row counts as right when a candidate equals one
 //! of the expected spellings, ignoring diacritics (as upstream `t3a-cli eval` does). Nothing is learned;
-//! `--words` ranks with a default word list as the app does.
+//! `--words` ranks with a default word list as the app does. `--first` prints, instead of the table,
+//! `latin<TAB>first choice` for every row (the expected files of the Windows keyboard's parity test,
+//! `eval/expected/`).
 use kanmli_core::{
     Kanmli, KANMLI_AUTO, KANMLI_DARIJA, KANMLI_EGYPTIAN, KANMLI_GULF, KANMLI_IRAQI, KANMLI_LEVANTINE,
     KANMLI_STANDARD,
@@ -23,7 +25,7 @@ fn main() {
         args.iter()
             .filter(|a| {
                 if skip { skip = false; return false; }
-                if a.starts_with("--") { skip = !matches!(a.as_str(), "--misses"); return false; }
+                if a.starts_with("--") { skip = !matches!(a.as_str(), "--misses" | "--first"); return false; }
                 true
             })
             .collect()
@@ -74,6 +76,7 @@ fn main() {
     let strip = |s: &str| -> String { s.chars().filter(|c| !('\u{064B}'..='\u{0652}').contains(c) && *c != '\u{0670}').collect() };
     let (mut n, mut top1, mut hitk, mut mrr) = (0u32, 0u32, 0u32, 0f64);
     let mut misses = Vec::new();
+    let first_only = args.iter().any(|a| a == "--first");
     for f in files {
         let text = std::fs::read_to_string(f).unwrap_or_else(|e| panic!("{f}: {e}"));
         for line in text.lines() {
@@ -91,7 +94,12 @@ fn main() {
                 }
             }
             let expected: Vec<String> = cols[1].split('|').map(|e| strip(e.trim())).collect();
-            let got: Vec<String> = kn.candidates_for(cols[0].trim()).iter().map(|c| strip(c)).collect();
+            let listed = kn.candidates_for(cols[0].trim());
+            if first_only {
+                println!("{}\t{}", cols[0].trim(), listed.first().map(String::as_str).unwrap_or(""));
+                continue;
+            }
+            let got: Vec<String> = listed.iter().map(|c| strip(c)).collect();
             let rank = got.iter().position(|g| expected.contains(g));
             n += 1;
             if rank == Some(0) { top1 += 1; }
@@ -101,6 +109,9 @@ fn main() {
                 misses.push(format!("  {}\t{}\tgot: {}", cols[0], cols[1], got.iter().take(3).cloned().collect::<Vec<_>>().join(" · ")));
             }
         }
+    }
+    if first_only {
+        return;
     }
     let pct = |x: u32| 100.0 * x as f64 / n.max(1) as f64;
     println!("| dialect | n | first choice | in first {k} | MRR |\n|---|---|---|---|---|");

@@ -2,7 +2,8 @@
 
 use std::path::PathBuf;
 
-pub const APP_DIR_NAME: &str = "Type3arabi";
+/// Kanmli: its own folders (`%ProgramFiles%\Kanmli`, `%LOCALAPPDATA%\Kanmli`), never Type3arabi's.
+pub const APP_DIR_NAME: &str = "Kanmli";
 pub const DATA_FILE_NAME: &str = "type3arabi.dat";
 pub const CONFIG_FILE_NAME: &str = "config.toml";
 pub const STATE_FILE_NAME: &str = "state.toml";
@@ -17,12 +18,12 @@ pub const HOTKEY_STATUS_NAME: &str = "hotkey-status.txt";
 /// SDDL SIDs granted read access to the user dir.
 pub const APPCONTAINER_SIDS: [&str; 2] = ["S-1-15-2-1", "S-1-15-2-2"];
 /// Named mutex for journal compaction (docs/03 §9.4).
-pub const COMPACTION_MUTEX: &str = "Local\\Type3arabi.UserStore";
+pub const COMPACTION_MUTEX: &str = "Local\\Kanmli.UserStore";
 
 #[cfg(windows)]
 pub fn install_dir() -> PathBuf {
     use std::env;
-    // On 64-bit Windows, both x64 and x86 processes should access %ProgramFiles%\Type3arabi (not Program Files (x86))
+    // On 64-bit Windows, both x64 and x86 processes should access %ProgramFiles%\Kanmli (not Program Files (x86))
     if let Ok(pf64) = env::var("ProgramW6432") {
         PathBuf::from(pf64).join(APP_DIR_NAME)
     } else if let Ok(pf) = env::var("ProgramFiles") {
@@ -198,9 +199,9 @@ mod tests {
     #[test]
     fn test_paths_sane() {
         let idir = install_dir();
-        assert!(idir.to_string_lossy().contains("Type3arabi"));
+        assert!(idir.to_string_lossy().contains("Kanmli"));
         let udir = user_dir();
-        assert!(udir.to_string_lossy().contains("Type3arabi"));
+        assert!(udir.to_string_lossy().contains("Kanmli"));
         let data_path = data_file_path();
         assert!(data_path.ends_with(DATA_FILE_NAME));
     }

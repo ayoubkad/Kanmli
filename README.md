@@ -8,7 +8,8 @@ shortcut away. It works offline: there is no network code, and what it learns st
 It is a native macOS input method (Swift, InputMethodKit) around the open-source
 [Type3arabi](https://github.com/ArabSeven/type3arabi) engine (Rust), with Kanmli's own changes for
 Darija, learning from your corrections, and writing profiles you can share. macOS 13 or newer, Apple
-silicon and Intel. Windows is planned.
+silicon and Intel. A [Windows preview](#windows-preview) exists, built and tested only by automated
+checks so far.
 
 ## Install from a release
 
@@ -213,9 +214,75 @@ spelling only: it is not found behind a prefix typed in the same word (`w`, `b`,
   learned from are listed in `vendor/type3arabi-1.1.5/NOTICE.md` and `DATASETS.md`. The licence files
   ship inside the app (`Contents/Resources/Licenses`) and in every release zip.
 
-## Windows
+## Windows (preview)
 
-Planned: a Windows build of Kanmli from the engine's Windows keyboard.
+**Kanmli for Windows is a preview.** It is built and tested only by the automated checks below, on
+GitHub's Windows machines. Nobody has typed with it on a real Windows PC yet. It is not signed, so
+Windows warns before running it. If you try it, please tell us what worked and what did not in an
+[issue](https://github.com/marouane53/Kanmli/issues): your Windows version, the apps you typed in, and
+what you saw.
+
+It is the Windows keyboard of Type3arabi (a TSF text service) with Kanmli's engine, Kanmli's name, icon
+and identities (it never collides with an installed Type3arabi), and Kanmli's behaviour where the table
+below says so. Windows 10 or 11 on Intel or AMD processors (it is registered for 64-bit and 32-bit
+apps); not Windows on ARM.
+
+**Install.**
+1. Download `Kanmli-<version>-windows-preview.zip`: from a [release](https://github.com/marouane53/Kanmli/releases)
+   when one carries it, otherwise from the latest successful run of the
+   [ci workflow](https://github.com/marouane53/Kanmli/actions/workflows/ci.yml) (Artifacts; needs a
+   GitHub account).
+2. Right-click the zip → Properties → tick **Unblock** if it is there → OK. Then right-click → Extract
+   All. (Without Unblock, every extracted file keeps the "downloaded from the internet" mark.)
+3. Double-click **Install Kanmli.cmd** in the `Kanmli` folder. Because Kanmli is not signed, Windows may
+   show a security warning ("The publisher could not be verified": click **Run**) or "Windows protected
+   your PC" (click **More info**, then **Run anyway**). Then allow the change to your device: the script
+   copies Kanmli to `C:\Program Files\Kanmli`, registers the keyboard, and adds it to your Arabic
+   (Saudi Arabia) keyboards.
+4. Switch to it with **Win+Space**: "Arabic (Saudi Arabia) – Kanmli". Apps that were already open may
+   need a restart.
+
+With **Smart App Control** on (Windows 11), Windows blocks unsigned scripts and DLLs downloaded from the
+internet, so it may refuse the installer or the keyboard. That has not been tested.
+
+**Uninstall.** Double-click **Uninstall Kanmli.cmd** (or remove the keyboard in Settings → Time &
+language → Language & region, then run it). It unregisters the keyboard and deletes
+`C:\Program Files\Kanmli`; files still loaded by open apps go at the next restart. What Kanmli learned
+stays in `%LOCALAPPDATA%\Kanmli` until you delete that folder.
+
+**What the Windows preview has, compared with the Mac app.**
+
+| | Mac | Windows preview |
+|---|---|---|
+| Kanmli's engine (Darija spelling rules and ranking) | yes | yes: the same first choice for all 301 words of the tuned lists |
+| Darija by default; Standard Arabic, Egyptian, Levantine, Gulf, Iraqi, Automatic | yes | yes, in the input indicator's menu (the letter next to the clock) |
+| ⌃⇧D between the last two dialects | yes | no (Ctrl+Space switches Arabic ⇄ Latin letters) |
+| Default word list | yes | yes |
+| A pick or Esc is remembered; a plain Space on the first word is only a light vote | yes | yes |
+| Learning from a word fixed afterwards inside the text (letter list, delete and retype) | yes | no: only re-picking a word reopened with Backspace right after it |
+| Recently learned…, forget one word, forget everything | yes | no (learning can be turned off in the menu) |
+| Writing profiles | save, use as base, load, share | a profile copied to `%LOCALAPPDATA%\Kanmli\user\base.kanmli` is used as the base; no menu items |
+| "First choice right" score | yes | no |
+| Tashkeel editor (Tab), typing shortcuts | no | yes (from Type3arabi) |
+| Settings | menu | the input indicator's menu, and `%LOCALAPPDATA%\Kanmli\config.toml` |
+
+**What the automated checks do** (`.github/workflows/ci.yml`, on every push):
+- run the engine's and the keyboard's tests, including one that types every word of the three tuned
+  lists through the session the keyboard creates and compares the first choice with the Mac build's
+  (`eval/expected/`, which the Mac job checks against the Mac build);
+- build the keyboard for 64-bit and 32-bit apps and package the zip;
+- install from the zip as a user would, then check what Windows registered: the COM server (64-bit and
+  32-bit), one Arabic (Saudi Arabia) profile named Kanmli, the keyboard category, no Type3arabi
+  identity, Kanmli among the user's keyboards, and what TSF lists for Win+Space; then uninstall and check
+  that all of it is gone;
+- run the keyboard inside a real TSF text field (upstream's harness), with keystrokes through the
+  keyboard's own entry points: upstream's scenarios, then the 182 Darija words, each compared with the
+  Mac build's first choice.
+
+What only a person on Windows can tell: whether it types well in real apps (browsers, Word, chat apps,
+games), how the candidate list looks on their screen, whether the warnings and the install steps are
+as described, and how it behaves with Smart App Control, other keyboards, or a standard (non-admin)
+account.
 
 ## Known limits
 
@@ -235,3 +302,5 @@ Planned: a Windows build of Kanmli from the engine's Windows keyboard.
 8. **Not notarised by Apple**, so a release needs the install script (or the quarantine mark removed by
    hand).
 9. **Intel Macs**: the release runs on them, but has been tried under Rosetta only, not on an Intel Mac.
+10. **Windows** is a preview: see [Windows (preview)](#windows-preview) for what it lacks and how it
+    was tested.

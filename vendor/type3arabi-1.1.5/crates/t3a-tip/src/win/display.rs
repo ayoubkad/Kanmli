@@ -30,7 +30,7 @@ fn attribute(guid: &GUID) -> Option<(TF_DISPLAYATTRIBUTE, &'static str)> {
                 crLine: none,
                 bAttr: TF_ATTR_INPUT,
             },
-            "Type3arabi composing",
+            "Kanmli composing",
         ))
     } else if *guid == GUID_ATTR_TASHKEEL {
         Some((
@@ -42,7 +42,7 @@ fn attribute(guid: &GUID) -> Option<(TF_DISPLAYATTRIBUTE, &'static str)> {
                 crLine: none,
                 bAttr: TF_ATTR_TARGET_CONVERTED,
             },
-            "Type3arabi tashkeel",
+            "Kanmli tashkeel",
         ))
     } else {
         None

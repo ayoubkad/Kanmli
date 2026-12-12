@@ -9,8 +9,8 @@ fn main() {
         return;
     }
     let rc = version_rc(
-        "Type3arabi Arabic keyboard (TSF text input processor)",
-        "t3a_tip.dll",
+        "Kanmli Arabic keyboard (TSF text input processor)",
+        "Kanmli.dll", // Kanmli: shipped under this name (windows/package.ps1)
         0x2, // VFT_DLL
     );
     let out = std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("t3a_tip.rc");
@@ -18,6 +18,17 @@ fn main() {
     embed_resource::compile_for_everything(&out, embed_resource::NONE)
         .manifest_optional()
         .unwrap();
+}
+
+/// Kanmli's version, from the repository's `app/Info.plist` (`CFBundleShortVersionString`).
+fn kanmli_version() -> Option<String> {
+    let plist = std::path::Path::new(&std::env::var("CARGO_MANIFEST_DIR").ok()?)
+        .join("../../../../app/Info.plist");
+    println!("cargo:rerun-if-changed={}", plist.display());
+    let text = std::fs::read_to_string(plist).ok()?;
+    let after = text.split("<key>CFBundleShortVersionString</key>").nth(1)?;
+    let v = after.split("<string>").nth(1)?.split("</string>").next()?.trim();
+    (!v.is_empty()).then(|| v.to_string())
 }
 
 /// Absolute path of `res/<name>` as rc.exe wants it: no `\\?\` prefix, backslashes escaped.
@@ -34,7 +45,8 @@ fn res(name: &str) -> String {
 
 /// Icons + VERSIONINFO (t3a-hotkey/build.rs has the same VERSIONINFO with the color app icon).
 fn version_rc(description: &str, file: &str, file_type: u32) -> String {
-    let version = std::env::var("CARGO_PKG_VERSION").unwrap();
+    // Kanmli: the product's version (app/Info.plist, the Mac app's), not the engine's.
+    let version = kanmli_version().unwrap_or_else(|| std::env::var("CARGO_PKG_VERSION").unwrap());
     let nums: Vec<u16> = version
         .split(['.', '-'])
         .take(3)
@@ -58,13 +70,13 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "Type3arabi"
+      VALUE "CompanyName", "Kanmli"
       VALUE "FileDescription", "{description}"
       VALUE "FileVersion", "{version}"
       VALUE "InternalName", "{file}"
-      VALUE "LegalCopyright", "© 2026 Hassan Obaida. Apache-2.0"
+      VALUE "LegalCopyright", "© 2026 Kanmli contributors; Type3arabi engine © 2026 Hassan Obaida. Apache-2.0"
       VALUE "OriginalFilename", "{file}"
-      VALUE "ProductName", "Type3arabi"
+      VALUE "ProductName", "Kanmli"
       VALUE "ProductVersion", "{version}"
     END
   END
