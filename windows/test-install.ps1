@@ -69,11 +69,17 @@ if ($Imm32) {
     $null = $p.Handle # Windows PowerShell keeps the exit code only if the handle was opened
     $done = $p.WaitForExit(240000)
     if (-not $done) { $p.Kill() }
-    Get-Content $log -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  $_" }
+    Get-Content $log -Encoding UTF8 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  $_" }
     $code = if ($done) { $p.ExitCode } else { -1 }
     $what = switch ($code) { 0 { 'PASS' } 4 { 'SKIP' } -1 { 'TIMEOUT (stopped after 4 minutes)' } default { "FAIL (exit code $code)" } }
     Write-Host "$what imm32 harness: the keyboard in an IMM32 app, with real keystrokes"
 }
+
+# Which running processes loaded the installed keyboard (TSF loads it into apps once it is enabled).
+$loaded = @(Get-Process | Where-Object {
+    try { $_.Modules | Where-Object { $_.FileName -like "$InstallDir\*" } } catch { $null }
+} | ForEach-Object { "$($_.ProcessName) ($($_.Id))" })
+Write-Host "  processes with the installed Kanmli.dll loaded: $(if ($loaded) { $loaded -join ', ' } else { 'none' })"
 
 Write-Host '== uninstall'
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $dir 'uninstall.ps1') -Quiet -Purge
@@ -81,7 +87,14 @@ Check ($LASTEXITCODE -eq 0) 'uninstall.ps1 finishes' "exit code $LASTEXITCODE"
 Check (-not (Test-Path "HKLM:\SOFTWARE\Classes\CLSID\$Clsid")) 'COM: the 64-bit registration is gone'
 Check (-not (Test-Path "HKLM:\SOFTWARE\WOW6432Node\Classes\CLSID\$Clsid")) 'COM: the 32-bit registration is gone'
 Check (-not (Test-Path "HKLM:\SOFTWARE\Microsoft\CTF\TIP\$Clsid")) 'TSF: the profile is gone'
-Check (-not (Test-Path -LiteralPath $InstallDir)) 'the install folder is gone'
+# Files that running apps still have loaded cannot be deleted now: uninstall.ps1 schedules them for
+# deletion at the next restart (PendingFileRenameOperations), as Windows installers do.
+$pending = @((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -ErrorAction SilentlyContinue).PendingFileRenameOperations |
+    Where-Object { $_ } | ForEach-Object { $_ -replace '^\\\?\?\\', '' })
+$left = @(if (Test-Path -LiteralPath $InstallDir) { Get-ChildItem -LiteralPath $InstallDir -Recurse -File | ForEach-Object { $_.FullName } })
+$notPending = @($left | Where-Object { $pending -notcontains $_ })
+if ($left) { Write-Host "  still there, in use: $($left -join ', ')" }
+Check ((-not (Test-Path -LiteralPath $InstallDir)) -or ($notPending.Count -eq 0 -and $pending -contains $InstallDir)) 'the install folder is gone, or scheduled for deletion at the next restart' "not scheduled: $($notPending -join ', ')"
 $ar = Get-WinUserLanguageList | Where-Object { $_.LanguageTag -eq $Language } | Select-Object -First 1
 Check (-not ($ar -and ($ar.InputMethodTips | Where-Object { $_ -ieq $Tip }))) 'Kanmli is no longer among the keyboards'
 if ($Profiles) {

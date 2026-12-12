@@ -133,6 +133,8 @@ jobs:
 
       - name: The Windows keyboard's expected first choices are this Mac build's
         run: |
+          set -o pipefail
+          (cd core && CARGO_TARGET_DIR=../build/rust cargo build -q --release --locked --bin kanmli-eval)
           for pair in darija-182:darija darija-dev-60:darija standard-arabic-59:standard; do
             l=${pair%%:*}; d=${pair##*:}
             build/rust/release/kanmli-eval "eval/lists/$l.tsv" --dialect "$d" --first --model models/type3arabi.dat \
