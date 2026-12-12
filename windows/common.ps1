@@ -42,11 +42,12 @@ public static extern bool MoveFileEx(string existing, string replacement, int fl
 }
 
 # Delete a file now, or at the next restart when running apps still have it loaded.
+# ([NullString]::Value: PowerShell would pass $null to a .NET string parameter as "", not NULL.)
 function Remove-OrLater([string]$Path) {
     try {
         Remove-Item -LiteralPath $Path -Force -ErrorAction Stop
     } catch {
-        [void][KanmliSetup.Native]::MoveFileEx($Path, $null, 4) # MOVEFILE_DELAY_UNTIL_REBOOT
+        [void][KanmliSetup.Native]::MoveFileEx($Path, [NullString]::Value, 4) # MOVEFILE_DELAY_UNTIL_REBOOT
     }
 }
 
@@ -56,7 +57,7 @@ function Remove-FolderOrLater([string]$Path) {
         Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
     }
     if (Test-Path -LiteralPath $Path) {
-        [void][KanmliSetup.Native]::MoveFileEx($Path, $null, 4) # MOVEFILE_DELAY_UNTIL_REBOOT
+        [void][KanmliSetup.Native]::MoveFileEx($Path, [NullString]::Value, 4) # MOVEFILE_DELAY_UNTIL_REBOOT
     }
 }
 
@@ -69,7 +70,7 @@ function Move-Aside([string]$Path) {
     } catch { }
     $old = "$Path.old-" + [DateTime]::Now.ToString('yyyyMMddHHmmss')
     Rename-Item -LiteralPath $Path -NewName (Split-Path $old -Leaf) -Force
-    [void][KanmliSetup.Native]::MoveFileEx($old, $null, 4)
+    [void][KanmliSetup.Native]::MoveFileEx($old, [NullString]::Value, 4)
 }
 
 # Add Kanmli to this user's Arabic (Saudi Arabia) keyboards.
