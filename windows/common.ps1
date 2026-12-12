@@ -41,14 +41,22 @@ public static extern bool MoveFileEx(string existing, string replacement, int fl
 '@
 }
 
-# Delete a file now, or at the next restart when running apps still have it loaded.
-# ([NullString]::Value: PowerShell would pass $null to a .NET string parameter as "", not NULL.)
-function Remove-OrLater([string]$Path) {
-    try {
-        Remove-Item -LiteralPath $Path -Force -ErrorAction Stop
-    } catch {
-        [void][KanmliSetup.Native]::MoveFileEx($Path, [NullString]::Value, 4) # MOVEFILE_DELAY_UNTIL_REBOOT
+# Delete at the next restart (MoveFileEx with MOVEFILE_DELAY_UNTIL_REBOOT). [NullString]::Value:
+# PowerShell would pass $null to a .NET string parameter as "", not NULL.
+function Remove-AtRestart([string]$Path) {
+    if ([KanmliSetup.Native]::MoveFileEx($Path, [NullString]::Value, 4)) {
+        Write-Host "In use; deleted at the next restart: $Path"
+    } else {
+        $e = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+        Write-Warning "Could not schedule $Path for deletion at the next restart (Windows error $e)"
     }
+}
+
+# Delete a file now, or at the next restart when running apps still have it loaded. (A delete can
+# also succeed and leave the file in place until the app that holds it lets go: then too.)
+function Remove-OrLater([string]$Path) {
+    try { Remove-Item -LiteralPath $Path -Force -ErrorAction Stop } catch { }
+    if (Test-Path -LiteralPath $Path) { Remove-AtRestart $Path }
 }
 
 # Delete an empty folder now; a folder that still holds files in use, at the next restart (after them).
@@ -56,21 +64,17 @@ function Remove-FolderOrLater([string]$Path) {
     if (@(Get-ChildItem -LiteralPath $Path -Force -ErrorAction SilentlyContinue).Count -eq 0) {
         Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
     }
-    if (Test-Path -LiteralPath $Path) {
-        [void][KanmliSetup.Native]::MoveFileEx($Path, [NullString]::Value, 4) # MOVEFILE_DELAY_UNTIL_REBOOT
-    }
+    if (Test-Path -LiteralPath $Path) { Remove-AtRestart $Path }
 }
 
 # Rename a keyboard DLL that running apps may have loaded (allowed while in use), and delete the old
 # copy at the next restart, so that a new one can be copied in its place.
 function Move-Aside([string]$Path) {
-    try {
-        Remove-Item -LiteralPath $Path -Force -ErrorAction Stop
-        return
-    } catch { }
+    try { Remove-Item -LiteralPath $Path -Force -ErrorAction Stop } catch { }
+    if (-not (Test-Path -LiteralPath $Path)) { return }
     $old = "$Path.old-" + [DateTime]::Now.ToString('yyyyMMddHHmmss')
     Rename-Item -LiteralPath $Path -NewName (Split-Path $old -Leaf) -Force
-    [void][KanmliSetup.Native]::MoveFileEx($old, [NullString]::Value, 4)
+    Remove-AtRestart $old
 }
 
 # Add Kanmli to this user's Arabic (Saudi Arabia) keyboards.

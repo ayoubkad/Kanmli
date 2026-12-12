@@ -94,6 +94,7 @@ $pending = @((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session M
 $left = @(if (Test-Path -LiteralPath $InstallDir) { Get-ChildItem -LiteralPath $InstallDir -Recurse -File | ForEach-Object { $_.FullName } })
 $notPending = @($left | Where-Object { $pending -notcontains $_ })
 if ($left) { Write-Host "  still there, in use: $($left -join ', ')" }
+$pending | Where-Object { $_ -like '*Kanmli*' } | ForEach-Object { Write-Host "  pending deletion at restart: $_" }
 Check ((-not (Test-Path -LiteralPath $InstallDir)) -or ($notPending.Count -eq 0 -and $pending -contains $InstallDir)) 'the install folder is gone, or scheduled for deletion at the next restart' "not scheduled: $($notPending -join ', ')"
 $ar = Get-WinUserLanguageList | Where-Object { $_.LanguageTag -eq $Language } | Select-Object -First 1
 Check (-not ($ar -and ($ar.InputMethodTips | Where-Object { $_ -ieq $Tip }))) 'Kanmli is no longer among the keyboards'
