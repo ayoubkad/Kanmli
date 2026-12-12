@@ -88,9 +88,10 @@ Check (-not (Test-Path "HKLM:\SOFTWARE\Classes\CLSID\$Clsid")) 'COM: the 64-bit 
 Check (-not (Test-Path "HKLM:\SOFTWARE\WOW6432Node\Classes\CLSID\$Clsid")) 'COM: the 32-bit registration is gone'
 Check (-not (Test-Path "HKLM:\SOFTWARE\Microsoft\CTF\TIP\$Clsid")) 'TSF: the profile is gone'
 # Files that running apps still have loaded cannot be deleted now: uninstall.ps1 schedules them for
-# deletion at the next restart (PendingFileRenameOperations), as Windows installers do.
+# deletion at the next restart (PendingFileRenameOperations, entries like "*1\??\C:\..."), as Windows
+# installers do.
 $pending = @((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -ErrorAction SilentlyContinue).PendingFileRenameOperations |
-    Where-Object { $_ } | ForEach-Object { $_ -replace '^\\\?\?\\', '' })
+    Where-Object { $_ } | ForEach-Object { $_ -replace '^(\*\d+)?\\\?\?\\', '' })
 $left = @(if (Test-Path -LiteralPath $InstallDir) { Get-ChildItem -LiteralPath $InstallDir -Recurse -File | ForEach-Object { $_.FullName } })
 $notPending = @($left | Where-Object { $pending -notcontains $_ })
 if ($left) { Write-Host "  still there, in use: $($left -join ', ')" }
