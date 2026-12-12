@@ -274,7 +274,9 @@ stays in `%LOCALAPPDATA%\Kanmli` until you delete that folder.
 - install from the zip as a user would, then check what Windows registered: the COM server (64-bit and
   32-bit), one Arabic (Saudi Arabia) profile named Kanmli, the keyboard category, no Type3arabi
   identity, Kanmli among the user's keyboards, and what TSF lists for Win+Space; then uninstall and check
-  that all of it is gone;
+  that all of it is gone (a file an open app still holds is scheduled for deletion at the next restart);
+- while it is installed, type with real keystrokes into an app that uses the older IMM32 interface (the
+  path Qt, Java and many games take), with upstream's harness;
 - run the keyboard inside a real TSF text field (upstream's harness), with keystrokes through the
   keyboard's own entry points: upstream's scenarios, then the 182 Darija words, each compared with the
   Mac build's first choice.
