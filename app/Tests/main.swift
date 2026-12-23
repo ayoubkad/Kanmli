@@ -850,5 +850,23 @@ do {   // Migration: reject symlink old dir, reject new inside old, profile == 2
     UserDefaults().removePersistentDomain(forName: newDom3)
 }
 
+do {   // Function keys (F1, F2, F5, F12, Help, Clear) pass through when idle; dead key alone stays swallowed
+    let fnKeys: [(String, UInt16)] = [
+        ("F1", 122), ("F2", 120), ("F5", 96), ("F12", 111), ("Help", 114), ("Clear", 71),
+    ]
+    for layoutID in [KeyLayout.frenchPC, KeyLayout.us] {
+        let name = layoutID == KeyLayout.frenchPC ? "French-PC" : "US"
+        let t = fresh(layoutID)
+        for (label, code) in fnKeys {
+            check(!t.composer.handle(KeyPress(keyCode: code), client: t.client),
+                  "\(name): \(label) (code \(code)) passes through to app when idle")
+        }
+    }
+    let fr = fresh(KeyLayout.frenchPC)
+    check(fr.composer.handle(KeyPress(keyCode: 33), client: fr.client)
+          && fr.composer.layout?.hasPendingDeadKey == true,
+          "French-PC: ^ dead key alone is still swallowed")
+}
+
 print("\(passed) passed, \(failed) failed")
 cleanupAndExit(failed == 0 ? 0 : 1)

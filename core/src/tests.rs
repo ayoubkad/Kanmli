@@ -1181,3 +1181,27 @@ fn score_route_c_different_latin_key_cancels_replacement_weak_vote() {
     drop(h);
     let _ = std::fs::remove_dir_all(&root);
 }
+
+#[test]
+fn flush_returns_at_once_after_the_journal_was_compacted() {
+    let dir = tempdir("flush-after-compact");
+    let Some(h) = open(Some(&dir)) else { return };
+    // Push >256 KiB (2,048 x 128 B records) so the writer compacts and truncates journal.t3j.
+    let store = unsafe { (*h.0).store.as_ref().unwrap() };
+    for i in 0..2_100u32 {
+        store.record_confirm(&format!("w{i}"), "سلام", None);
+    }
+    assert!(unsafe { kanmli_flush(h.0, 5000) }, "flush during compaction must succeed");
+    assert!(dir.join("snapshot.t3u").exists(), "compaction should have created snapshot.t3u");
+    let jlen = std::fs::metadata(dir.join("journal.t3j")).map(|m| m.len()).unwrap_or(0);
+    assert!(jlen < 256 * 1024, "journal.t3j should have been truncated by compaction (got {jlen})");
+
+    // Subsequent flush must return promptly instead of waiting out its full timeout.
+    store.record_confirm("after", "دابا", None);
+    let t0 = Instant::now();
+    assert!(unsafe { kanmli_flush(h.0, 1000) }, "flush after compaction must return true");
+    let elapsed = t0.elapsed();
+    assert!(elapsed.as_millis() < 300, "flush after compaction took too long: {elapsed:?}");
+    drop(h);
+    let _ = std::fs::remove_dir_all(&dir);
+}
